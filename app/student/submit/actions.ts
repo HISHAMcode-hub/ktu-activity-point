@@ -41,3 +41,15 @@ export async function submitActivity(form: FormData): Promise<SubmitResult> {
   revalidatePath("/student/submissions");
   return { ok: true, message: "Submitted for verification. See it under My submissions." };
 }
+
+export async function withdrawSubmission(id: string): Promise<SubmitResult> {
+  const supabase = await createClient();
+  // The database function checks ownership and status.
+  const { error } = await supabase.rpc("withdraw_submission", { p_submission_id: id });
+  if (error) {
+    console.error("withdrawSubmission", error.code, error.message);
+    return { ok: false, message: error.code === "P0001" ? error.message : "Could not withdraw. Please try again." };
+  }
+  revalidatePath("/student/submissions");
+  return { ok: true, message: "Withdrawn." };
+}

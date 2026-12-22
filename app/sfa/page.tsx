@@ -10,7 +10,7 @@ export default async function SfaQueue() {
   const { data, error } = await supabase
     .from("submissions")
     .select(
-      "id, activity_name, organiser, activity_date, certificate_id, description, evidence_url, units, activity_date_outside_study_period, students(student_identifier, profiles(full_name)), activity_heads(code, name, point_rules(fixed_points, points_per_unit)), point_rule_options(option_label, points)",
+      "id, activity_name, organiser, activity_date, certificate_id, description, evidence_url, units, activity_date_outside_study_period, students(student_identifier, profiles(full_name)), activity_heads(code, name, max_points_per_student, point_rules(fixed_points, points_per_unit)), point_rule_options(option_label, points)",
     )
     .eq("status", "submitted")
     .order("created_at");

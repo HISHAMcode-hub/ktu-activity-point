@@ -32,6 +32,15 @@ this repository.
 This initial migration does not define SFA assignments, point rules,
 submissions, or evidence storage.
 
+## Apply migration 0005 (required)
+
+Run `migrations/202612220005_scoring_and_activity_catalog.sql` after 0004. The
+application does not work without it: it adds the submission points columns,
+the `student_group_points` view, the four-argument `review_submission`
+function, the thresholds for all categories and the activity list. It replaces
+the notes below about unseeded activity heads and caps. To set up a test
+student and SFA, edit and run `setup_accounts.sql`.
+
 ## SFA assignments
 
 Apply `migrations/202612220002_sfa_assignments_and_access.sql` after the

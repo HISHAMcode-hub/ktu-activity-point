@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { PageHeader } from "../../../components/ui/PageHeader";
+import { WithdrawButton } from "../../../components/WithdrawButton";
 import { StatusBadge } from "../../../components/ui/StatusBadge";
 import { createClient } from "../../../lib/supabase/server";
 import type { SubmissionStatus } from "../../../types/domain";
@@ -44,6 +45,7 @@ export default async function MySubmissions() {
               <div className="text-right">
                 <StatusBadge status={s.status} />
                 {s.awarded_points !== null && <p className="mt-1">{s.awarded_points} points</p>}
+                {(s.status === "submitted" || s.status === "needs_fix") && <WithdrawButton id={s.id} />}
               </div>
             </li>
           ))}
