@@ -1,0 +1,88 @@
+# Supabase database setup
+
+## Apply migrations
+
+Apply migrations in `migrations/` to the intended Supabase project, in filename
+order. For the initial setup, open that project's Supabase SQL Editor and run
+`migrations/202612220001_initial_database_foundation.sql` once. This creates
+tables, a profile trigger, and RLS policies; it does not seed college records.
+
+## Create the first administrator
+
+1. Create the intended administrator's Auth user in Supabase Authentication.
+   The migration trigger creates a profile with the least-privileged `student`
+   role. Keep public sign-up disabled in the application.
+2. Copy that Auth user's UUID from the Authentication user list.
+3. In the same project's SQL Editor, replace the example UUID and run:
+
+   ```sql
+   update public.profiles
+   set role = 'administrator', updated_at = now()
+   where id = '00000000-0000-0000-0000-000000000000'::uuid;
+   ```
+
+4. Confirm exactly one row was updated. The promoted user can then sign in.
+
+Run this bootstrap only as the project owner/database administrator in the
+Supabase SQL Editor. Authenticated users cannot change their own role; profile
+updates require an already active administrator. Never put a database password
+or Supabase service-role key in frontend code, a `NEXT_PUBLIC_` variable, or
+this repository.
+
+This initial migration does not define SFA assignments, point rules,
+submissions, or evidence storage.
+
+## SFA assignments
+
+Apply `migrations/202612220002_sfa_assignments_and_access.sql` after the
+initial foundation migration. Before assigning a student, create or promote
+the target Auth user's profile to the `sfa` role as a trusted administrator.
+Administrators then insert one `sfa_assignments` row for the student and SFA.
+To reassign, set `ended_at` on the current row and insert a new row; old
+assignment rows are retained and cannot be deleted by application users.
+
+SFA assignment records and student data are available to an SFA only for
+their current assignments. Students retain read access to their own student
+record. Only administrators can insert or change assignments and manage
+student records.
+
+## Activity groups and point rules
+
+Apply `migrations/202612220003_activity_groups_heads_rules.sql` after the
+assignment migration. It creates the three KTU activity groups and the
+confirmed regular-student 40-point minimum/cap for each group. Administrators
+can manage the group catalog, group limits, activity heads, point rules, and
+rule options. Authenticated students and SFAs have read-only access to those
+catalog tables.
+
+The repository does not contain a verified list of activity heads or their
+individual point values. Those rows are not seeded. Lateral-entry and PwD
+group caps are also not seeded because the SFA confirmation tracked in
+`docs/decisions.md` item 5 is still pending. Rule options can represent levels,
+score bands, or role tiers; no such values are seeded until the handbook data
+is confirmed.
+
+## Student submissions
+
+Apply `migrations/202612220004_student_submissions.sql` after the activity
+catalog migration. Students can create and read their own submissions, and can
+edit them while submitted or needing a fix. Editing a needs-fix submission
+returns it to submitted. Students withdraw a pending submission by calling
+`withdraw_submission(submission_id)`; this marks it withdrawn and preserves
+its history. `withdrawn` is an additional terminal status needed to represent
+the withdrawal request without deleting the audit trail.
+
+Only an assigned SFA or administrator can call
+`review_submission(submission_id, status, reason)`. It permits Submitted to
+Approved, Rejected, or Needs Fix, and Approved to Revoked. Reasons are required
+for Needs Fix, Rejected, and Revoked. Status changes and their actor/time are
+recorded in `submission_decisions`; clients cannot update or delete that table.
+
+The database accepts links on `drive.google.com` or `docs.google.com`, extracts
+an ID from standard `/d/<id>` or `?id=<id>` sharing formats, and stores a
+canonical Drive link plus the ID. It never fetches or stores file contents.
+Submissions with a nonblank certificate ID are unique by normalized
+certificate ID plus organiser. A date outside known student joining/graduation
+dates is flagged on insert or when the activity date changes; it is not
+blocked. If the student's study dates later change, existing flags are not
+automatically recomputed until the submission is next updated.
