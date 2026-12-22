@@ -18,6 +18,7 @@ export type Pending = {
   activity_heads: {
     code: string;
     name: string;
+    max_points_per_student: number | null;
     point_rules: { fixed_points: number | null; points_per_unit: number | null } | null;
   };
   point_rule_options: { option_label: string; points: number } | null;
@@ -27,7 +28,8 @@ const FIELD = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 te
 
 function maxPoints(s: Pending) {
   const rule = s.activity_heads.point_rules;
-  return s.point_rule_options?.points ?? rule?.fixed_points ?? (rule?.points_per_unit ?? 0) * (s.units ?? 0);
+  const points = s.point_rule_options?.points ?? rule?.fixed_points ?? (rule?.points_per_unit ?? 0) * (s.units ?? 0);
+  return Math.min(points, s.activity_heads.max_points_per_student ?? points);
 }
 
 export function PendingQueue({ items }: { items: Pending[] }) {
@@ -56,7 +58,8 @@ export function PendingQueue({ items }: { items: Pending[] }) {
   function decide(status: Decision) {
     if (!selected) return;
     if (status === "approved" && points.trim() === "") return setMessage("Enter the points to award.");
-    if (status !== "approved" && !reason.trim()) return setMessage("A reason is required.");
+    const reduced = status === "approved" && Number(points) < maxPoints(selected);
+    if ((status !== "approved" || reduced) && !reason.trim()) return setMessage("A reason is required.");
     start(async () => {
       const res = await decideSubmission(selected.id, status, reason, status === "approved" ? Number(points) : null);
       setMessage(res.message);
@@ -112,7 +115,7 @@ export function PendingQueue({ items }: { items: Pending[] }) {
               <input type="number" min="0" max={maxPoints(selected)} value={points} onChange={(e) => setPoints(e.target.value)} className={FIELD} />
             </label>
             <label className="block font-medium">
-              Reason (for needs fix or reject)
+              Reason (for needs fix, reject or reduced points)
               <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className={FIELD} />
             </label>
             <div className="flex flex-wrap gap-2">
