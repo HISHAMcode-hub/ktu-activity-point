@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppShell } from "../../components/layout/AppShell";
+import { RoleGate } from "../../components/RoleGate";
 
 const LINKS = [
   { href: "/student", label: "Dashboard" },
@@ -10,7 +11,7 @@ const LINKS = [
 export default function StudentLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell title="Student" links={LINKS}>
-      {children}
+      <RoleGate role="student">{children}</RoleGate>
     </AppShell>
   );
 }

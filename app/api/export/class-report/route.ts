@@ -1,9 +1,9 @@
 import { toCsv } from "../../../../lib/csv";
+import { getProfile } from "../../../../lib/auth";
 import { getClassReport } from "../../../../lib/data";
 
-// TODO(Dev A): once real data is used, check the signed-in user is an SFA
-// before returning anything. Never use the service-role key here.
 export async function GET() {
+  if ((await getProfile())?.role !== "sfa") return new Response("Not allowed", { status: 403 });
   const rows = await getClassReport();
   const csv = toCsv([
     ["Student", "Category", "Group 1", "Group 2", "Group 3", "Total", "Status"],

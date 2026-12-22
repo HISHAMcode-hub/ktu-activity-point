@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AppShell } from "../../components/layout/AppShell";
+import { RoleGate } from "../../components/RoleGate";
 
 const LINKS = [
   { href: "/sfa", label: "Pending queue" },
@@ -9,7 +10,7 @@ const LINKS = [
 export default function SfaLayout({ children }: { children: ReactNode }) {
   return (
     <AppShell title="Senior Faculty Advisor" links={LINKS}>
-      {children}
+      <RoleGate role="sfa">{children}</RoleGate>
     </AppShell>
   );
 }
