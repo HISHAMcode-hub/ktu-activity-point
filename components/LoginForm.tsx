@@ -1,19 +1,25 @@
 "use client";
 
 import { useState } from "react";
+import { createClient } from "../lib/supabase/client";
 
-// UI only. Dev A wires this to Supabase Auth (no public sign-up).
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
 
-  function onSubmit() {
+  async function onSubmit() {
     if (!email.trim() || !password) {
       setMessage("Enter your email and password.");
       return;
     }
-    setMessage("Sign-in is not connected yet. It is added with Supabase Auth.");
+    setMessage("Signing in…");
+    const { error } = await createClient().auth.signInWithPassword({ email: email.trim(), password });
+    if (error) {
+      setMessage("Sign-in failed. Check your email and password.");
+      return;
+    }
+    window.location.assign("/");
   }
 
   return (

@@ -1,96 +1,86 @@
 "use client";
 
-import { useState } from "react";
-import { parseDriveLink } from "../lib/drive-link";
-import { HEADS, LEVELS } from "../lib/options";
+import { useState, useTransition, type FormEvent } from "react";
+import { submitActivity, type SubmitResult } from "../app/student/submit/actions";
 
-type Errors = Record<string, string>;
+export type Activity = {
+  id: string;
+  code: string;
+  name: string;
+  point_rules: {
+    rule_kind: "fixed" | "per_unit" | "level_based" | "tiered";
+    point_rule_options: { id: string; option_label: string; display_order: number }[];
+  } | null;
+};
 
-const FIELD = "w-full rounded-md border border-slate-300 px-3 py-2";
+const FIELD = "mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-base font-normal";
 
-export function SubmissionForm() {
-  const [errors, setErrors] = useState<Errors>({});
-  const [done, setDone] = useState("");
+export function SubmissionForm({ activities }: { activities: Activity[] }) {
+  const [head, setHead] = useState("");
+  const [result, setResult] = useState<SubmitResult | null>(null);
+  const [pending, start] = useTransition();
+  const rule = activities.find((a) => a.id === head)?.point_rules;
+  const options = [...(rule?.point_rule_options ?? [])].sort((a, b) => a.display_order - b.display_order);
 
-  function onSubmit(formData: FormData) {
-    const get = (k: string) => String(formData.get(k) ?? "").trim();
-    const next: Errors = {};
-
-    if (!get("head")) next.head = "Choose an activity head.";
-    if (!get("level")) next.level = "Choose a level.";
-    if (!get("eventName")) next.eventName = "Enter the event or activity name.";
-    if (!get("organizer")) next.organizer = "Enter the organizer.";
-    if (!get("activityDate")) next.activityDate = "Enter the activity date.";
-    const link = parseDriveLink(get("driveLink"));
-    if (!link.ok) next.driveLink = link.message;
-
-    setErrors(next);
-    if (Object.keys(next).length > 0 || !link.ok) {
-      setDone("");
-      return;
-    }
-    // TODO(Dev A): send to the server (submitActivity) and show friendlyError(code)
-    // for duplicate_claim, out_of_period and the other database errors.
-    setDone(`Checked. This would be saved as: ${link.cleanUrl}`);
+  // Submitting by hand keeps the typed values if the save fails.
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    start(async () => {
+      const res = await submitActivity(data);
+      setResult(res);
+      if (res.ok) {
+        form.reset();
+        setHead("");
+      }
+    });
   }
 
-  function field(name: string, label: string, input: React.ReactNode, hint?: string) {
-    return (
-      <div>
-        <label htmlFor={name} className="mb-1 block text-sm font-medium">
-          {label}
-        </label>
-        {input}
-        {hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
-        {errors[name] ? (
-          <p role="alert" className="mt-1 text-sm text-red-700">
-            {errors[name]}
-          </p>
-        ) : null}
-      </div>
-    );
-  }
+  const input = (name: string, label: string, type = "text", required = true) => (
+    <label className="block text-sm font-medium">
+      {label}
+      <input name={name} type={type} required={required} className={FIELD} />
+    </label>
+  );
 
   return (
-    <form action={onSubmit} noValidate className="max-w-2xl space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-      {field("head", "Activity head", (
-        <select id="head" name="head" defaultValue="" className={FIELD}>
+    <form onSubmit={onSubmit} className="max-w-2xl space-y-4 rounded-lg border border-slate-200 bg-white p-4 md:p-5">
+      <label className="block text-sm font-medium">
+        Activity
+        <select name="head" required value={head} onChange={(e) => setHead(e.target.value)} className={FIELD}>
           <option value="">Select</option>
-          {HEADS.map((h) => (
-            <option key={h.name} value={h.name}>
-              Group {h.group}: {h.name}
-            </option>
+          {activities.map((a) => (
+            <option key={a.id} value={a.id}>{a.code} {a.name}</option>
           ))}
         </select>
-      ))}
-      {field("level", "Level", (
-        <select id="level" name="level" defaultValue="" className={FIELD}>
-          <option value="">Select</option>
-          {LEVELS.map((l) => (
-            <option key={l} value={l}>
-              {l}
-            </option>
-          ))}
-        </select>
-      ))}
-      {field("eventName", "Event or activity name", <input id="eventName" name="eventName" className={FIELD} />)}
-      {field("organizer", "Organizer", <input id="organizer" name="organizer" className={FIELD} />)}
-      {field("activityDate", "Activity date", <input id="activityDate" name="activityDate" type="date" className={FIELD} />)}
-      {field("certificateId", "Certificate ID (if it has one)", <input id="certificateId" name="certificateId" className={FIELD} />)}
-      {field("description", "Short description", <textarea id="description" name="description" rows={3} className={FIELD} />)}
-      {field(
-        "driveLink",
-        "Google Drive link to the certificate",
-        <input id="driveLink" name="driveLink" inputMode="url" className={FIELD} />,
-        "Share the file as Anyone with the link, Viewer. Never Editor.",
+      </label>
+      {options.length > 0 && (
+        <label className="block text-sm font-medium">
+          Level or category
+          <select key={head} name="option" required className={FIELD}>
+            <option value="">Select</option>
+            {options.map((o) => (
+              <option key={o.id} value={o.id}>{o.option_label}</option>
+            ))}
+          </select>
+        </label>
       )}
-      {done ? (
-        <p role="status" className="rounded-md bg-green-50 px-3 py-2 text-sm text-green-800 ring-1 ring-inset ring-green-200">
-          {done}
-        </p>
-      ) : null}
-      <button type="submit" className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
-        Submit for verification
+      {rule?.rule_kind === "per_unit" && input("units", "Number of hours", "number")}
+      {input("eventName", "Event or activity name")}
+      {input("organizer", "Organizer")}
+      {input("activityDate", "Activity date", "date")}
+      {input("certificateId", "Certificate ID (if it has one)", "text", false)}
+      <label className="block text-sm font-medium">
+        Short description
+        <textarea name="description" required rows={3} className={FIELD} />
+      </label>
+      {input("driveLink", "Google Drive link to the certificate (share as Viewer only)", "url")}
+      {result && (
+        <p role="status" className={`text-sm ${result.ok ? "text-green-800" : "text-red-700"}`}>{result.message}</p>
+      )}
+      <button disabled={pending} className="w-full rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60 md:w-auto">
+        {pending ? "Submitting…" : "Submit for verification"}
       </button>
     </form>
   );

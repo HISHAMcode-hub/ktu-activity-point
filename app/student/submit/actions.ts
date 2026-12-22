@@ -1,0 +1,43 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { parseDriveLink } from "../../../lib/drive-link";
+import { createClient } from "../../../lib/supabase/server";
+
+export type SubmitResult = { ok: boolean; message: string };
+
+export async function submitActivity(form: FormData): Promise<SubmitResult> {
+  const get = (k: string) => String(form.get(k) ?? "").trim();
+  const fail = (message: string) => ({ ok: false, message });
+  const required = ["head", "eventName", "organizer", "activityDate", "description"];
+  if (required.some((k) => !get(k))) return fail("Fill in every field except certificate ID.");
+  const link = parseDriveLink(get("driveLink"));
+  if (!link.ok) return fail(link.message);
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return fail("Please sign in again.");
+  const { data: student } = await supabase.from("students").select("id").eq("profile_id", auth.user.id).maybeSingle();
+  if (!student) return fail("Your student record is not set up yet. Ask your administrator.");
+
+  const { error } = await supabase.from("submissions").insert({
+    student_id: student.id,
+    activity_head_id: get("head"),
+    point_rule_option_id: get("option") || null,
+    units: get("units") ? Number(get("units")) : null,
+    activity_name: get("eventName"),
+    organiser: get("organizer"),
+    activity_date: get("activityDate"),
+    certificate_id: get("certificateId") || null,
+    description: get("description"),
+    evidence_url: link.cleanUrl,
+  });
+  if (error) {
+    console.error("submitActivity", error.code, error.message);
+    if (error.code === "23505") return fail("This certificate has already been submitted.");
+    if (error.code === "P0001") return fail(error.message);
+    return fail("Could not save. Please try again.");
+  }
+  revalidatePath("/student/submissions");
+  return { ok: true, message: "Submitted for verification. See it under My submissions." };
+}
