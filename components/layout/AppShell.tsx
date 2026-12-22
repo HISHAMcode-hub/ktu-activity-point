@@ -39,9 +39,6 @@ export function AppShell({ title, links, children }: { title: string; links: Nav
         </nav>
       </aside>
       <main className="min-w-0 flex-1 p-4 md:p-8">
-        <p className="mb-4 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-inset ring-amber-200">
-          Sample records. Sign-in works, but changes on these screens are not saved yet.
-        </p>
         {children}
       </main>
     </div>
