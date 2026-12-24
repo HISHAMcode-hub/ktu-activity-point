@@ -32,10 +32,25 @@ this repository.
 This initial migration does not define SFA assignments, point rules,
 submissions, or evidence storage.
 
-## Apply migration 0005 (required)
+## Apply migrations 0005–0009 (required)
 
-Run `migrations/202612220005_scoring_and_activity_catalog.sql` after 0004. The
-application does not work without it: it adds the submission points columns,
+Run `migrations/202612220005_scoring_and_activity_catalog.sql` after 0004, then
+apply migrations `202612230001_scoring_integrity_and_shared_caps.sql` and
+`202612230002_unit_caps_and_inactive_rules.sql` in filename order, followed by
+`202612230003_submission_security_and_history.sql` and
+`202612230004_admin_assignment_rpc.sql`. Migration 006 leaves lateral-entry
+and PwD counted scores unknown until their caps are confirmed, and disables
+heads with unresolved group placement. Migration 007 applies configured
+per-unit limits at approval time, subtracting already approved units and points
+for the same student and head. Shared and group caps remain aggregate score
+calculations; the handbook's exact allocation of those caps to individual
+submissions is still pending decision 16. Migration 008 tightens direct-write
+guards, rejects new claims against inactive heads, and protects append-only
+decision history. Migration 009 provides atomic SFA reassignment for an admin
+backend action. These migrations have not
+been integration-tested against PostgreSQL in this workspace; do not apply
+them to production without that validation and the required KTU/SFA decisions.
+Migration 005 adds the submission points columns,
 the `student_group_points` view, the four-argument `review_submission`
 function, the thresholds for all categories and the activity list. It replaces
 the notes below about unseeded activity heads and caps. To set up a test
@@ -49,6 +64,9 @@ the target Auth user's profile to the `sfa` role as a trusted administrator.
 Administrators then insert one `sfa_assignments` row for the student and SFA.
 To reassign, set `ended_at` on the current row and insert a new row; old
 assignment rows are retained and cannot be deleted by application users.
+After migration 009, an administrator backend can call
+`assign_student_sfa(student_id, sfa_profile_id)` to perform that reassignment
+atomically. The operation is idempotent when the same SFA is already assigned.
 
 SFA assignment records and student data are available to an SFA only for
 their current assignments. Students retain read access to their own student

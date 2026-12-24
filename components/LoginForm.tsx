@@ -1,9 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "../lib/supabase/client";
 
 export function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -19,7 +21,7 @@ export function LoginForm() {
       setMessage("Sign-in failed. Check your email and password.");
       return;
     }
-    window.location.assign("/");
+    router.push("/");
   }
 
   return (

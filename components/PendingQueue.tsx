@@ -2,10 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { decideSubmission, type Decision } from "../app/sfa/actions";
+import { submissionMaximum } from "../lib/scoring";
 import { EmptyState } from "./ui/EmptyState";
 
 export type Pending = {
   id: string;
+  student_id: string;
+  activity_head_id: string;
   activity_name: string;
   organiser: string;
   activity_date: string;
@@ -13,23 +16,35 @@ export type Pending = {
   description: string;
   evidence_url: string;
   units: number | null;
+  previousApprovedUnits?: number;
+  previousAwardedPoints?: number;
   activity_date_outside_study_period: boolean;
   students: { student_identifier: string; profiles: { full_name: string } | null };
   activity_heads: {
     code: string;
     name: string;
+    is_active: boolean;
     max_points_per_student: number | null;
-    point_rules: { fixed_points: number | null; points_per_unit: number | null } | null;
+    point_rules: { fixed_points: number | null; points_per_unit: number | null; max_units_per_student: number | null } | null;
   };
   point_rule_options: { option_label: string; points: number } | null;
 };
 
 const FIELD = "mt-1 block w-full rounded-md border border-slate-300 px-3 py-2 text-base font-normal";
 
-function maxPoints(s: Pending) {
+function maxPoints(s: Pending): number | null {
   const rule = s.activity_heads.point_rules;
-  const points = s.point_rule_options?.points ?? rule?.fixed_points ?? (rule?.points_per_unit ?? 0) * (s.units ?? 0);
-  return Math.min(points, s.activity_heads.max_points_per_student ?? points);
+  return submissionMaximum({
+    headActive: s.activity_heads.is_active,
+    optionPoints: s.point_rule_options?.points,
+    fixedPoints: rule?.fixed_points,
+    pointsPerUnit: rule?.points_per_unit,
+    maxUnitsPerStudent: rule?.max_units_per_student,
+    units: s.units,
+    headCap: s.activity_heads.max_points_per_student,
+    previousApprovedUnits: s.previousApprovedUnits,
+    previousAwardedPoints: s.previousAwardedPoints,
+  });
 }
 
 export function PendingQueue({ items }: { items: Pending[] }) {
@@ -50,15 +65,20 @@ export function PendingQueue({ items }: { items: Pending[] }) {
 
   function select(s: Pending) {
     setSelectedId(s.id);
-    setPoints(String(maxPoints(s)));
+    const maximum = maxPoints(s);
+    setPoints(maximum === null ? "" : String(maximum));
     setReason("");
     setMessage("");
   }
 
   function decide(status: Decision) {
     if (!selected) return;
+    const maximum = maxPoints(selected);
+    if (status === "approved" && maximum === null) {
+      return setMessage("Approval is unavailable because this activity has no active scoring rule.");
+    }
     if (status === "approved" && points.trim() === "") return setMessage("Enter the points to award.");
-    const reduced = status === "approved" && Number(points) < maxPoints(selected);
+    const reduced = status === "approved" && Number(points) < maximum!;
     if ((status !== "approved" || reduced) && !reason.trim()) return setMessage("A reason is required.");
     start(async () => {
       const res = await decideSubmission(selected.id, status, reason, status === "approved" ? Number(points) : null);
@@ -68,7 +88,7 @@ export function PendingQueue({ items }: { items: Pending[] }) {
   }
 
   const button = (status: Decision, label: string, color: string) => (
-    <button type="button" disabled={pending} onClick={() => decide(status)} className={`rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${color}`}>
+    <button type="button" disabled={pending || (status === "approved" && (!selected || maxPoints(selected) === null))} onClick={() => decide(status)} className={`rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60 ${color}`}>
       {label}
     </button>
   );
@@ -110,10 +130,14 @@ export function PendingQueue({ items }: { items: Pending[] }) {
             <p className="break-words">{selected.description}</p>
             {selected.activity_date_outside_study_period && <p className="text-red-700">The date is outside the study period.</p>}
             <a href={selected.evidence_url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-700 underline">Open certificate in a new tab</a>
-            <label className="block font-medium">
-              Points (maximum {maxPoints(selected)})
-              <input type="number" min="0" max={maxPoints(selected)} value={points} onChange={(e) => setPoints(e.target.value)} className={FIELD} />
-            </label>
+            {maxPoints(selected) === null ? (
+              <p role="status" className="text-amber-800">Approval is unavailable because this activity has no active scoring rule.</p>
+            ) : (
+              <label className="block font-medium">
+                Points (maximum {maxPoints(selected)})
+                <input type="number" min="0" max={maxPoints(selected)!} value={points} onChange={(e) => setPoints(e.target.value)} className={FIELD} />
+              </label>
+            )}
             <label className="block font-medium">
               Reason (for needs fix, reject or reduced points)
               <textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} className={FIELD} />

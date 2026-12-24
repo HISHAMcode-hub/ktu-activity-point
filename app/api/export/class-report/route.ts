@@ -11,8 +11,8 @@ export async function GET() {
       r.identifier,
       r.name,
       r.category,
-      ...r.groups.map((g) => g.counted),
-      r.total,
+      ...r.groups.map((g) => g.counted ?? ""),
+      r.total ?? "",
       r.complete ? "Complete" : "Incomplete",
     ]),
   ]);

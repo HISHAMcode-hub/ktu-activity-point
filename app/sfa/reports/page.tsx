@@ -25,9 +25,9 @@ export default async function ReportsPage() {
           {rows.map((r) => (
             <li key={r.id} className="px-4 py-3">
               <p className="font-medium">{r.name} ({r.identifier}), {r.category}</p>
-              <p>Total {r.total} of {r.requiredTotal}. {r.complete ? "Complete" : "Incomplete"}</p>
+              <p>Total {r.total === null ? "pending KTU cap confirmation" : `${r.total} of ${r.requiredTotal}`}. {r.complete ? "Complete" : "Incomplete"}</p>
               <p className="text-slate-600">
-                {r.groups.map((g, i) => `Group ${i + 1}: ${g.counted}/${g.required}`).join(", ")}
+                {r.groups.map((g, i) => `Group ${i + 1}: ${g.counted === null ? "pending cap confirmation" : `${g.counted}/${g.required}`}`).join(", ")}
               </p>
             </li>
           ))}

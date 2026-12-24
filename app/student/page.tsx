@@ -22,10 +22,16 @@ export default async function StudentDashboard() {
         }
       />
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
-        {me.groups.map((g, i) => (
+        {me.groups.map((g, i) => g.counted === null ? (
+          <p key={i} className="text-sm text-amber-800">Group {i + 1}: score calculation is pending confirmation of the applicable KTU cap.</p>
+        ) : (
           <ProgressBar key={i} label={`Group ${i + 1}`} value={g.counted} max={g.required} />
         ))}
-        <ProgressBar label="Total" value={me.total} max={me.requiredTotal} />
+        {me.total === null ? (
+          <p className="text-sm text-amber-800">Total: unavailable until all group caps are confirmed.</p>
+        ) : (
+          <ProgressBar label="Total" value={me.total} max={me.requiredTotal} />
+        )}
         <p className="text-sm text-slate-600">
           {me.complete ? "You have reached the minimum in every group." : "You need the minimum in all three groups."}
         </p>

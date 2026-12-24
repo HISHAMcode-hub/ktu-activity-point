@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isUuid } from "../../../lib/action-validation";
 import { parseDriveLink } from "../../../lib/drive-link";
 import { createClient } from "../../../lib/supabase/server";
 
@@ -38,12 +39,19 @@ export async function submitActivity(form: FormData): Promise<SubmitResult> {
     if (error.code === "P0001") return fail(error.message);
     return fail("Could not save. Please try again.");
   }
+  revalidatePath("/student");
   revalidatePath("/student/submissions");
+  revalidatePath("/sfa");
   return { ok: true, message: "Submitted for verification. See it under My submissions." };
 }
 
 export async function withdrawSubmission(id: string): Promise<SubmitResult> {
+  if (!isUuid(id)) {
+    return { ok: false, message: "Invalid submission." };
+  }
   const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, message: "Please sign in again." };
   // The database function checks ownership and status.
   const { error } = await supabase.rpc("withdraw_submission", { p_submission_id: id });
   if (error) {
@@ -51,5 +59,7 @@ export async function withdrawSubmission(id: string): Promise<SubmitResult> {
     return { ok: false, message: error.code === "P0001" ? error.message : "Could not withdraw. Please try again." };
   }
   revalidatePath("/student/submissions");
+  revalidatePath("/student");
+  revalidatePath("/sfa");
   return { ok: true, message: "Withdrawn." };
 }
