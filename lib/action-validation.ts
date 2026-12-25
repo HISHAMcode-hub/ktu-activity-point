@@ -1,4 +1,4 @@
-export type ReviewDecision = "approved" | "needs_fix" | "rejected";
+export type ReviewDecision = "approved" | "needs_fix" | "rejected" | "revoked";
 
 export function isUuid(value: unknown): value is string {
   return typeof value === "string"
@@ -6,7 +6,7 @@ export function isUuid(value: unknown): value is string {
 }
 
 export function isReviewDecision(value: unknown): value is ReviewDecision {
-  return value === "approved" || value === "needs_fix" || value === "rejected";
+  return value === "approved" || value === "needs_fix" || value === "rejected" || value === "revoked";
 }
 
 export function isValidReviewPoints(status: ReviewDecision, points: unknown): boolean {

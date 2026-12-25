@@ -10,7 +10,8 @@ describe("server action input validation", () => {
 
   it("allows only the supported review transitions at the action boundary", () => {
     expect(isReviewDecision("approved")).toBe(true);
-    expect(isReviewDecision("revoked")).toBe(false);
+    expect(isReviewDecision("revoked")).toBe(true);
+    expect(isReviewDecision("withdrawn")).toBe(false);
     expect(isReviewDecision({})).toBe(false);
   });
 

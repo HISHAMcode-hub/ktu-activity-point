@@ -45,6 +45,50 @@ export async function submitActivity(form: FormData): Promise<SubmitResult> {
   return { ok: true, message: "Submitted for verification. See it under My submissions." };
 }
 
+export async function updateSubmission(id: string, form: FormData): Promise<SubmitResult> {
+  if (!isUuid(id)) return { ok: false, message: "Invalid submission." };
+  const get = (k: string) => String(form.get(k) ?? "").trim();
+  const fail = (message: string) => ({ ok: false, message });
+  const required = ["head", "eventName", "organizer", "activityDate", "description"];
+  if (required.some((k) => !get(k))) return fail("Fill in every field except certificate ID.");
+  const link = parseDriveLink(get("driveLink"));
+  if (!link.ok) return fail(link.message);
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return fail("Please sign in again.");
+
+  const { data, error } = await supabase
+    .from("submissions")
+    .update({
+      activity_head_id: get("head"),
+      point_rule_option_id: get("option") || null,
+      units: get("units") ? Number(get("units")) : null,
+      activity_name: get("eventName"),
+      organiser: get("organizer"),
+      activity_date: get("activityDate"),
+      certificate_id: get("certificateId") || null,
+      description: get("description"),
+      evidence_url: link.cleanUrl,
+    })
+    .eq("id", id)
+    .in("status", ["submitted", "needs_fix"])
+    .select("id")
+    .maybeSingle();
+  if (error) {
+    console.error("updateSubmission", error.code, error.message);
+    if (error.code === "23505") return fail("This certificate has already been submitted.");
+    if (error.code === "P0001") return fail(error.message);
+    return fail("Could not update. Please try again.");
+  }
+  if (!data) return fail("Only your pending or needs-fix submissions can be edited.");
+
+  revalidatePath("/student");
+  revalidatePath("/student/submissions");
+  revalidatePath("/sfa");
+  return { ok: true, message: "Saved and submitted for verification." };
+}
+
 export async function withdrawSubmission(id: string): Promise<SubmitResult> {
   if (!isUuid(id)) {
     return { ok: false, message: "Invalid submission." };

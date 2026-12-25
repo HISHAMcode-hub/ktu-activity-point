@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
-import { submitActivity, type SubmitResult } from "../app/student/submit/actions";
+import { submitActivity, updateSubmission, type SubmitResult } from "../app/student/submit/actions";
 
 export type Activity = {
   id: string;
@@ -13,10 +14,31 @@ export type Activity = {
   } | null;
 };
 
+export type SubmissionInitialValues = {
+  head: string;
+  option?: string;
+  units?: string;
+  eventName: string;
+  organizer: string;
+  activityDate: string;
+  certificateId?: string;
+  description: string;
+  driveLink: string;
+};
+
 const FIELD = "mt-1 block w-full min-w-0 rounded-md border border-slate-300 bg-white px-3 py-2 text-base font-normal";
 
-export function SubmissionForm({ activities }: { activities: Activity[] }) {
-  const [head, setHead] = useState("");
+export function SubmissionForm({
+  activities,
+  submissionId,
+  initialValues,
+}: {
+  activities: Activity[];
+  submissionId?: string;
+  initialValues?: SubmissionInitialValues;
+}) {
+  const router = useRouter();
+  const [head, setHead] = useState(initialValues?.head ?? "");
   const [result, setResult] = useState<SubmitResult | null>(null);
   const [pending, start] = useTransition();
   const rule = activities.find((a) => a.id === head)?.point_rules;
@@ -28,19 +50,25 @@ export function SubmissionForm({ activities }: { activities: Activity[] }) {
     const form = e.currentTarget;
     const data = new FormData(form);
     start(async () => {
-      const res = await submitActivity(data);
+      const res = submissionId
+        ? await updateSubmission(submissionId, data)
+        : await submitActivity(data);
       setResult(res);
       if (res.ok) {
-        form.reset();
-        setHead("");
+        if (submissionId) {
+          router.refresh();
+        } else {
+          form.reset();
+          setHead("");
+        }
       }
     });
   }
 
-  const input = (name: string, label: string, type = "text", required = true) => (
+  const input = (name: keyof SubmissionInitialValues, label: string, type = "text", required = true) => (
     <label className="block text-sm font-medium">
       {label}
-      <input name={name} type={type} required={required} className={FIELD} />
+      <input name={name} type={type} required={required} defaultValue={initialValues?.[name] ?? ""} className={FIELD} />
     </label>
   );
 
@@ -58,7 +86,13 @@ export function SubmissionForm({ activities }: { activities: Activity[] }) {
       {options.length > 0 && (
         <label className="block text-sm font-medium">
           Level or category
-          <select key={head} name="option" required className={FIELD}>
+          <select
+            key={head}
+            name="option"
+            required
+            defaultValue={head === initialValues?.head ? (initialValues?.option ?? "") : ""}
+            className={FIELD}
+          >
             <option value="">Select</option>
             {options.map((o) => (
               <option key={o.id} value={o.id}>{o.option_label}</option>
@@ -73,14 +107,16 @@ export function SubmissionForm({ activities }: { activities: Activity[] }) {
       {input("certificateId", "Certificate ID (if it has one)", "text", false)}
       <label className="block text-sm font-medium">
         Short description
-        <textarea name="description" required rows={3} className={FIELD} />
+        <textarea name="description" required rows={3} defaultValue={initialValues?.description ?? ""} className={FIELD} />
       </label>
       {input("driveLink", "Google Drive link to the certificate (share as Viewer only)", "url")}
       {result && (
         <p role="status" className={`text-sm ${result.ok ? "text-green-800" : "text-red-700"}`}>{result.message}</p>
       )}
       <button disabled={pending} className="w-full rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-60 md:w-auto">
-        {pending ? "Submitting…" : "Submit for verification"}
+        {pending
+          ? (submissionId ? "Saving…" : "Submitting…")
+          : (submissionId ? "Save and resubmit" : "Submit for verification")}
       </button>
     </form>
   );
