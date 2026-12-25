@@ -13,9 +13,9 @@ Web application for tracking, verifying, and reporting **KTU 2024 Scheme** activ
 
 ## Roles
 
-- **Student** (`/student`, `/student/submit`, `/student/submissions`): view progress per group, submit activities with Google Drive links, edit/resubmit `needs_fix` or pending claims, and withdraw pending claims.
-- **SFA** (`/sfa`, `/sfa/approved`, `/sfa/reports`, `/api/export/class-report`): review pending submissions for assigned students (`approved`, `needs_fix`, `rejected`), revoke previously approved submissions with a reason, view class progress and chase list, and export the class report as CSV.
-- **Administrator** (`/admin`): view system counts and assign/reassign students to active SFAs via the atomic `public.assign_student_sfa` RPC.
+- **Student** (`/student`, `/student/submit`, `/student/submissions`, `/student/statement`): view progress per group, submit activities with Google Drive links, edit/resubmit `needs_fix` or pending claims, withdraw pending claims, and print a personal activity statement.
+- **SFA** (`/sfa`, `/sfa/approved`, `/sfa/reports`, `/api/export/class-report`): review pending submissions for assigned students with search/group/head/date filters (`approved`, `needs_fix`, `rejected`), revoke previously approved submissions with a reason, view class progress and chase list, and export the class report as CSV.
+- **Administrator** (`/admin`, `/admin/setup`, `/admin/accounts`): view system counts, assign/reassign students to active SFAs via the atomic `public.assign_student_sfa` RPC, manage departments and academic batches, link Auth profiles to student records, and update profile roles/active status.
 
 There is no public sign-up. Accounts are provisioned by the administrator.
 
@@ -60,6 +60,8 @@ GitHub Actions ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the s
    - `SUPABASE_ANON_KEY` — your Supabase anon key (never the service-role key)
 
    You can trigger it once manually from the **Actions** tab (**Supabase keep-alive → Run workflow**) to confirm it returns HTTP `200`.
+4. **Weekly database backup (optional, private repo only — NFR-8):** [.github/workflows/weekly-backup.yml](.github/workflows/weekly-backup.yml) is manual-only and refuses to run while the repository is public so student data is never uploaded as a public artifact. Once the repo is switched to **Private**, add the `SUPABASE_DB_URL` secret (Supabase Session Pooler URI) and uncomment the `schedule` trigger.
+5. **SQL verification script:** Run [supabase/verify_rls_and_rules.sql](supabase/verify_rls_and_rules.sql) in the Supabase SQL Editor after applying migrations to verify RLS, helpers, triggers, caps, and `anon` isolation.
 
 ## Project docs
 
