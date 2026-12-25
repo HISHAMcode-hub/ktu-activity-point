@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { EmptyState } from "../../../components/ui/EmptyState";
@@ -42,7 +43,14 @@ async function SubmissionsList() {
           <div className="text-right">
             <StatusBadge status={s.status} />
             {s.awarded_points !== null && <p className="mt-1">{s.awarded_points} points</p>}
-            {(s.status === "submitted" || s.status === "needs_fix") && <WithdrawButton id={s.id} />}
+            {(s.status === "submitted" || s.status === "needs_fix") && (
+              <>
+                <Link href={`/student/submissions/${s.id}/edit`} className="mt-2 block text-sm text-blue-700 underline">
+                  {s.status === "needs_fix" ? "Edit & resubmit" : "Edit"}
+                </Link>
+                <WithdrawButton id={s.id} />
+              </>
+            )}
           </div>
         </li>
       ))}
