@@ -31,7 +31,7 @@ There is no public sign-up. Accounts are provisioned by the administrator.
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
    ```
 3. Set up the Supabase database by following [supabase/README.md](supabase/README.md):
-   - Apply migrations in `supabase/migrations/` in filename order (`001` through `011`).
+   - Apply migrations in `supabase/migrations/` in filename order (`001` through `012`).
    - Promote the first administrator in the Supabase SQL Editor.
    - Optionally edit and run `supabase/setup_accounts.sql` to link test student/SFA Auth users.
 4. Start the development server:
