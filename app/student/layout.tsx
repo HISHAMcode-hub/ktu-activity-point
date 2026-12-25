@@ -6,6 +6,7 @@ const LINKS = [
   { href: "/student", label: "Dashboard" },
   { href: "/student/submit", label: "New submission" },
   { href: "/student/submissions", label: "My submissions" },
+  { href: "/student/statement", label: "Statement" },
 ];
 
 export default function StudentLayout({ children }: { children: ReactNode }) {

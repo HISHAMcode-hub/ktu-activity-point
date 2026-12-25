@@ -1,0 +1,55 @@
+name: Weekly database backup
+
+on:
+  # Uncomment once the repository is set to Private and SUPABASE_DB_URL is configured.
+  # schedule:
+  #   # Runs every Sunday at 02:00 UTC (NFR-8).
+  #   - cron: "0 2 * * 0"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse to run on a public repository
+        run: |
+          if [ "${{ github.event.repository.private }}" != "true" ]; then
+            echo "Refusing to upload database backup artifacts from a public repository."
+            echo "Make the repository private first, add SUPABASE_DB_URL, and uncomment the schedule trigger."
+            exit 1
+          fi
+
+      - name: Check secret
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "Missing SUPABASE_DB_URL repository secret (use the Supabase Session Pooler URI)."
+            exit 1
+          fi
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Dump public schema and data
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          timestamp=$(date -u +"%Y%m%dT%H%M%SZ")
+          pg_dump "$SUPABASE_DB_URL" \
+            --schema=public \
+            --format=custom \
+            --no-owner \
+            --no-privileges \
+            --file="ktu-public-${timestamp}.dump"
+          echo "BACKUP_FILE=ktu-public-${timestamp}.dump" >> "$GITHUB_ENV"
+
+      - name: Upload backup artifact (30-day retention)
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-backup-${{ github.run_id }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
