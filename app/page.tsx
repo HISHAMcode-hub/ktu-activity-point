@@ -7,6 +7,7 @@ async function Home() {
   const profile = await getProfile();
   if (profile?.role === "student") redirect("/student");
   if (profile?.role === "sfa") redirect("/sfa");
+  if (profile?.role === "administrator") redirect("/admin");
   return (
     <>
       <p className="mb-4">This account has no screens yet. Ask your administrator to check its role and that it is active.</p>

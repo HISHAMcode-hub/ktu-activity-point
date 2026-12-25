@@ -8,7 +8,9 @@ begin;
 alter table public.group_point_limits
   alter column cap_points drop not null;
 alter table public.group_point_limits
-  drop constraint group_point_limits_cap_points_check;
+  drop constraint if exists group_point_limits_check;
+alter table public.group_point_limits
+  drop constraint if exists group_point_limits_cap_points_check;
 alter table public.group_point_limits
   add constraint group_point_limits_cap_points_check
   check (cap_points is null or cap_points >= minimum_points);

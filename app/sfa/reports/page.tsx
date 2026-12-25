@@ -1,12 +1,31 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { EmptyState } from "../../../components/ui/EmptyState";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import { getProgress } from "../../../lib/report";
 
-export default async function ReportsPage() {
+async function ReportsList() {
   await connection();
   const rows = await getProgress();
 
+  if (rows.length === 0) return <EmptyState message="No students are assigned to you yet." />;
+
+  return (
+    <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
+      {rows.map((r) => (
+        <li key={r.id} className="px-4 py-3">
+          <p className="font-medium">{r.name} ({r.identifier}), {r.category}</p>
+          <p>Total {r.total === null ? "pending KTU cap confirmation" : `${r.total} of ${r.requiredTotal}`}. {r.complete ? "Complete" : "Incomplete"}</p>
+          <p className="text-slate-600">
+            {r.groups.map((g, i) => `Group ${i + 1}: ${g.counted === null ? "pending cap confirmation" : `${g.counted}/${g.required}`}`).join(", ")}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function ReportsPage() {
   return (
     <>
       <PageHeader
@@ -18,21 +37,9 @@ export default async function ReportsPage() {
           </a>
         }
       />
-      {rows.length === 0 ? (
-        <EmptyState message="No students are assigned to you yet." />
-      ) : (
-        <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white text-sm">
-          {rows.map((r) => (
-            <li key={r.id} className="px-4 py-3">
-              <p className="font-medium">{r.name} ({r.identifier}), {r.category}</p>
-              <p>Total {r.total === null ? "pending KTU cap confirmation" : `${r.total} of ${r.requiredTotal}`}. {r.complete ? "Complete" : "Incomplete"}</p>
-              <p className="text-slate-600">
-                {r.groups.map((g, i) => `Group ${i + 1}: ${g.counted === null ? "pending cap confirmation" : `${g.counted}/${g.required}`}`).join(", ")}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+      <Suspense fallback={<p className="text-sm text-slate-600">Loading reports…</p>}>
+        <ReportsList />
+      </Suspense>
     </>
   );
 }

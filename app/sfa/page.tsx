@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { PendingQueue, type Pending } from "../../components/PendingQueue";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { createClient } from "../../lib/supabase/server";
 
-export default async function SfaQueue() {
+async function QueueContent() {
   await connection();
   const supabase = await createClient();
   // Row Level Security returns only students assigned to this SFA.
@@ -35,14 +36,17 @@ export default async function SfaQueue() {
     previousAwardedPoints: prior.get(`${item.student_id}:${item.activity_head_id}`)?.points ?? 0,
   }));
 
+  if (error || approvedError) return <p role="alert">The queue could not be loaded. Please try again.</p>;
+  return <PendingQueue items={items} />;
+}
+
+export default function SfaQueue() {
   return (
     <>
       <PageHeader title="Pending verification" subtitle="Open each certificate, check it against the details, then decide." />
-      {error || approvedError ? (
-        <p role="alert">The queue could not be loaded. Please try again.</p>
-      ) : (
-        <PendingQueue items={items} />
-      )}
+      <Suspense fallback={<p className="text-sm text-slate-600">Loading queue…</p>}>
+        <QueueContent />
+      </Suspense>
     </>
   );
 }

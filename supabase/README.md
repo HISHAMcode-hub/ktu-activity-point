@@ -32,13 +32,16 @@ this repository.
 This initial migration does not define SFA assignments, point rules,
 submissions, or evidence storage.
 
-## Apply migrations 0005–0009 (required)
+## Apply migrations 0005–0010 (required)
 
 Run `migrations/202612220005_scoring_and_activity_catalog.sql` after 0004, then
 apply migrations `202612230001_scoring_integrity_and_shared_caps.sql` and
 `202612230002_unit_caps_and_inactive_rules.sql` in filename order, followed by
 `202612230003_submission_security_and_history.sql` and
-`202612230004_admin_assignment_rpc.sql`. Migration 006 leaves lateral-entry
+`202612230004_admin_assignment_rpc.sql`, and
+`202612240001_fix_profiles_rls_recursion.sql` (010). Migration 006 drops the
+Postgres-generated `group_point_limits_check` constraint safely before
+recreating `group_point_limits_cap_points_check`, leaves lateral-entry
 and PwD counted scores unknown until their caps are confirmed, and disables
 heads with unresolved group placement. Migration 007 applies configured
 per-unit limits at approval time, subtracting already approved units and points
@@ -46,10 +49,13 @@ for the same student and head. Shared and group caps remain aggregate score
 calculations; the handbook's exact allocation of those caps to individual
 submissions is still pending decision 16. Migration 008 tightens direct-write
 guards, rejects new claims against inactive heads, and protects append-only
-decision history. Migration 009 provides atomic SFA reassignment for an admin
-backend action. These migrations have not
-been integration-tested against PostgreSQL in this workspace; do not apply
-them to production without that validation and the required KTU/SFA decisions.
+decision history. Migration 009 provides atomic SFA reassignment for the admin dashboard
+action. Migration 010 fixes the `42P17` infinite RLS recursion introduced by
+008 by routing active-student profile checks through the `SECURITY DEFINER`
+helper `public.is_active_profile()`. Migrations 006–010 have been applied and
+smoke-tested on a development Supabase project (admin SFA assignment, student
+submission, SFA review); run full automated integration tests and confirm the
+required KTU/SFA decisions before applying them to production.
 Migration 005 adds the submission points columns,
 the `student_group_points` view, the four-argument `review_submission`
 function, the thresholds for all categories and the activity list. It replaces

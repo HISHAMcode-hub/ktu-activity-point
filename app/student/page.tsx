@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import { getProgress } from "../../lib/report";
 
-export default async function StudentDashboard() {
+async function StudentOverview() {
   await connection();
   const [me] = await getProgress();
 
@@ -40,5 +41,13 @@ export default async function StudentDashboard() {
         </Link>
       </section>
     </>
+  );
+}
+
+export default function StudentDashboard() {
+  return (
+    <Suspense fallback={<p className="text-sm text-slate-600">Loading dashboard…</p>}>
+      <StudentOverview />
+    </Suspense>
   );
 }

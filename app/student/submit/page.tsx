@@ -1,9 +1,10 @@
+import { Suspense } from "react";
 import { connection } from "next/server";
 import { SubmissionForm, type Activity } from "../../../components/SubmissionForm";
 import { PageHeader } from "../../../components/ui/PageHeader";
 import { createClient } from "../../../lib/supabase/server";
 
-export default async function NewSubmission() {
+async function SubmissionLoader() {
   await connection();
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -14,14 +15,19 @@ export default async function NewSubmission() {
     a.code.localeCompare(b.code, undefined, { numeric: true }),
   );
 
+  if (error || activities.length === 0) {
+    return <p role="alert">The activity list could not be loaded. Ask your administrator to check the database setup.</p>;
+  }
+  return <SubmissionForm activities={activities} />;
+}
+
+export default function NewSubmission() {
   return (
     <>
       <PageHeader title="New submission" subtitle="Add one activity and the Drive link to its certificate." />
-      {error || activities.length === 0 ? (
-        <p role="alert">The activity list could not be loaded. Ask your administrator to check the database setup.</p>
-      ) : (
-        <SubmissionForm activities={activities} />
-      )}
+      <Suspense fallback={<p className="text-sm text-slate-600">Loading form…</p>}>
+        <SubmissionLoader />
+      </Suspense>
     </>
   );
 }
