@@ -1,17 +1,15 @@
 # Dev A implementation progress
 
-Updated: 2026-12-25 (admin dashboard and live dev smoke test)
+Updated: 2026-12-25 (handbook audit, SRS gaps, keep-alive, and README)
 
 ## Repository state
 
-- Branch: `dev-a` at `80566d3`, tracking `origin/dev-a` (in sync).
-- Preserved all prior work and the unrelated `package-lock.json` change. That
-  lockfile diff removes optional dependency `libc` platform metadata.
-- Database migrations now run in filename order from 001 through 010. The
-  original scoring seed is migration 005; later files 001–004 dated 20261223
-  are referred to as migrations 006–009, and
-  `202612240001_fix_profiles_rls_recursion.sql` is migration 010 in the
-  Supabase setup guide.
+- Branch: `dev-a` at `8edcf8d`, tracking `origin/dev-a` (in sync; PR #7 merged
+  per user, Vercel deployed).
+- Reverted the unexplained `package-lock.json` metadata diff (`libc: glibc`
+  deletions) so the lockfile matches `npm ci` in CI.
+- Database migrations now run in filename order from 001 through 011.
+  `202612250001_handbook_shared_cap_buckets.sql` is migration 011.
 - No production Supabase project was contacted. No local `psql`, `pg_ctl`,
   Docker/Podman CLI, or Supabase CLI is available to execute migrations locally;
   migrations 006–010 were applied and smoke-tested manually on a development
@@ -77,6 +75,32 @@ Updated: 2026-12-25 (admin dashboard and live dev smoke test)
   `app/sfa/page.tsx`, and `app/sfa/reports/page.tsx` to resolve Next.js 16.5.1
   `blocking-prerender-dynamic` warnings while keeping `PageHeader` static where
   possible.
+- Audited the official KTU 2024 Scheme Activity Points Handbook PDF (pp. 1–18):
+  updated `docs/decisions.md` with exact page citations (confirming items 1, 2,
+  3, 19, 21; documenting the real Table 1 vs Table 2 conflict for 2.12/2.21,
+  unconfirmed lateral/PwD caps, 3.17 copy-paste typo, and 2.19 `L5` typo).
+  Added migration 011 (`202612250001_handbook_shared_cap_buckets.sql`) for the
+  three missing unambiguous Table 2 merged-cap buckets (`g1_nss_ncc` 40,
+  `g1_health_safety` 10, `g2_workshop_poster` 15).
+- Implemented SRS workflow gaps:
+  - Student edit & resubmit flow (`FR-6`): `updateSubmission` action in
+    `app/student/submit/actions.ts`, reusable `initialValues`/`submissionId`
+    support in `components/SubmissionForm.tsx`,
+    `app/student/submissions/[id]/edit/page.tsx`, and edit links in
+    `app/student/submissions/page.tsx`.
+  - SFA revoke approved points (`FR-10`): allowed `"revoked"` in
+    `lib/action-validation.ts` and `app/sfa/actions.ts`, added
+    `components/ApprovedList.tsx`, `app/sfa/approved/page.tsx`, and the
+    `Approved` nav link in `app/sfa/layout.tsx`.
+  - SFA chase list (`FR-18`): surfaced `selectChaseRows(rows)` on
+    `app/sfa/reports/page.tsx` without flagging unknown caps as deficits.
+- Added `.github/workflows/keep-alive.yml` (3-day read-only PostgREST ping
+  using `SUPABASE_URL` and `SUPABASE_ANON_KEY` GitHub Secrets) to prevent
+  Supabase free-tier pausing (`NFR-7`), and replaced the default `README.md`
+  with full setup, deployment, and keep-alive documentation.
+- Added migration contract tests for migrations 010 and 011 in
+  `lib/review-migration.test.ts` and updated `lib/action-validation.test.ts`
+  for `"revoked"`.
 - Updated Supabase migration/setup guidance and retained explicit decision
   blockers.
 

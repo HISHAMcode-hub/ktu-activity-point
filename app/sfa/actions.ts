@@ -1,10 +1,10 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isReviewDecision, isUuid, isValidReviewPoints } from "../../lib/action-validation";
+import { isReviewDecision, isUuid, isValidReviewPoints, type ReviewDecision } from "../../lib/action-validation";
 import { createClient } from "../../lib/supabase/server";
 
-export type Decision = "approved" | "needs_fix" | "rejected";
+export type Decision = ReviewDecision;
 
 // The database function checks the role, the SFA assignment and the points limit.
 export async function decideSubmission(id: string, status: Decision, reason: string, points: number | null) {
@@ -31,6 +31,7 @@ export async function decideSubmission(id: string, status: Decision, reason: str
     return { ok: false, message: error.code === "P0001" ? error.message : "Could not save. Please try again." };
   }
   revalidatePath("/sfa");
+  revalidatePath("/sfa/approved");
   revalidatePath("/sfa/reports");
   revalidatePath("/student");
   revalidatePath("/student/submissions");
