@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { Skeleton } from "../../components/ui/Skeleton";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { ProgressBar } from "../../components/ui/ProgressBar";
 import { getProgress } from "../../lib/report";
@@ -22,17 +23,30 @@ async function StudentOverview() {
           </Link>
         }
       />
+      <section className="mb-4 flex flex-wrap items-center gap-6 rounded-lg bg-slate-900 p-6 text-white">
+        {me.total === null ? (
+          <p>Total is unavailable until all group caps are confirmed.</p>
+        ) : (
+          <>
+            <svg viewBox="0 0 36 36" className="size-36" role="img" aria-label={`${me.total} of ${me.requiredTotal} total points`}>
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#ffffff22" strokeWidth="3.2" />
+              <circle cx="18" cy="18" r="15.9" fill="none" stroke="#ffc247" strokeWidth="3.2" pathLength="100" strokeLinecap="round" transform="rotate(-90 18 18)"
+                strokeDasharray={`${me.requiredTotal > 0 ? Math.min(100, (me.total / me.requiredTotal) * 100) : 0} 100`} />
+              <text x="18" y="21" textAnchor="middle" fill="#fff" fontSize="9" fontWeight="700">{me.total}</text>
+            </svg>
+            <div>
+              <p className="text-2xl font-semibold">{me.total} of {me.requiredTotal} points</p>
+              <p className="text-indigo-200">Approved total so far</p>
+            </div>
+          </>
+        )}
+      </section>
       <section className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
         {me.groups.map((g, i) => g.counted === null ? (
           <p key={i} className="text-sm text-amber-800">Group {i + 1}: score calculation is pending confirmation of the applicable KTU cap.</p>
         ) : (
           <ProgressBar key={i} label={`Group ${i + 1}`} value={g.counted} max={g.required} />
         ))}
-        {me.total === null ? (
-          <p className="text-sm text-amber-800">Total: unavailable until all group caps are confirmed.</p>
-        ) : (
-          <ProgressBar label="Total" value={me.total} max={me.requiredTotal} />
-        )}
         <p className="text-sm text-slate-600">
           {me.complete ? "You have reached the minimum in every group." : "You need the minimum in all three groups."}
         </p>
@@ -46,7 +60,7 @@ async function StudentOverview() {
 
 export default function StudentDashboard() {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-600">Loading dashboard…</p>}>
+    <Suspense fallback={<Skeleton />}>
       <StudentOverview />
     </Suspense>
   );

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { PendingQueue, type Pending } from "../../components/PendingQueue";
+import { Skeleton } from "../../components/ui/Skeleton";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { createClient } from "../../lib/supabase/server";
 
@@ -8,20 +9,20 @@ async function QueueContent() {
   await connection();
   const supabase = await createClient();
   // Row Level Security returns only students assigned to this SFA.
-  const { data, error } = await supabase
+  const [{ data, error }, { data: approvedRows, error: approvedError }] = await Promise.all([
+    supabase
     .from("submissions")
     .select(
       "id, student_id, activity_head_id, activity_name, organiser, activity_date, certificate_id, description, evidence_url, units, activity_date_outside_study_period, students(student_identifier, profiles(full_name)), activity_heads(code, name, is_active, max_points_per_student, point_rules(fixed_points, points_per_unit, max_units_per_student)), point_rule_options(option_label, points)",
     )
     .eq("status", "submitted")
-    .order("created_at");
+    .order("created_at"),
+    supabase.from("submissions")
+      .select("student_id, activity_head_id, units, awarded_points")
+      .eq("status", "approved"),
+  ]);
 
   const pendingItems = (data ?? []) as unknown as Pending[];
-  const { data: approvedRows, error: approvedError } = pendingItems.length
-    ? await supabase.from("submissions")
-        .select("student_id, activity_head_id, units, awarded_points")
-        .eq("status", "approved")
-    : { data: [], error: null };
   const prior = new Map<string, { units: number; points: number }>();
   for (const row of approvedRows ?? []) {
     const key = `${row.student_id}:${row.activity_head_id}`;
@@ -44,7 +45,7 @@ export default function SfaQueue() {
   return (
     <>
       <PageHeader title="Pending verification" subtitle="Open each certificate, check it against the details, then decide." />
-      <Suspense fallback={<p className="text-sm text-slate-600">Loading queue…</p>}>
+      <Suspense fallback={<Skeleton />}>
         <QueueContent />
       </Suspense>
     </>

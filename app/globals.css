@@ -1,19 +1,26 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Remapping the palette restyles every existing screen at once. */
+@theme {
+  --color-blue-50: #eeedff;
+  --color-blue-200: #cbc8ff;
+  --color-blue-600: #4f3ff0;
+  --color-blue-700: #3d2fd1;
+  --color-blue-800: #3022a8;
+  --color-slate-50: #f4f5fb;
+  --color-slate-900: #15173a;
+  --radius-md: 0.7rem;
+  --radius-lg: 1.25rem;
 }
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+@layer base {
+  body { background: #f4f5fb; color: #15173a; font-family: var(--font-geist-sans), sans-serif; }
+  h1 { letter-spacing: -0.025em; }
+  input:not([type="checkbox"], [type="radio"]), select, textarea { background: #fff; min-height: 2.75rem; }
+  :focus-visible { outline: 3px solid #8b7fff; outline-offset: 2px; }
+  button, a { transition: background-color .15s, color .15s; }
+  button { cursor: pointer; }
 }

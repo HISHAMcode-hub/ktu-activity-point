@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from "react";
+import { Skeleton } from "./ui/Skeleton";
 import { requireRole, type AppRole } from "../lib/auth";
 
 async function Check({ role, children }: { role: AppRole; children: ReactNode }) {
@@ -8,7 +9,7 @@ async function Check({ role, children }: { role: AppRole; children: ReactNode })
 
 export function RoleGate({ role, children }: { role: AppRole; children: ReactNode }) {
   return (
-    <Suspense fallback={<p className="text-sm text-slate-600">Loading…</p>}>
+    <Suspense fallback={<Skeleton />}>
       <Check role={role}>{children}</Check>
     </Suspense>
   );
