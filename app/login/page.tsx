@@ -1,18 +1,22 @@
 import { Suspense } from "react";
+import { AuthShell } from "../../components/AuthShell";
 import { GoogleSignInButton } from "../../components/GoogleSignInButton";
+import { LoginForm } from "../../components/LoginForm";
 import { LoginNotice } from "../../components/LoginNotice";
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-4 text-slate-900">
-      <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-6">
-        <h1 className="mb-1 text-xl font-semibold">Sign in</h1>
-        <p className="mb-5 text-sm text-slate-600">KTU Activity Point Management System</p>
-        <Suspense fallback={null}>
-          <LoginNotice />
-        </Suspense>
-        <GoogleSignInButton />
-      </div>
-    </main>
+    <AuthShell title="Welcome" subtitle="Sign in to continue.">
+      <Suspense fallback={null}>
+        <LoginNotice />
+      </Suspense>
+      <GoogleSignInButton />
+      <details className="mt-6 border-t border-slate-200 pt-4">
+        <summary className="cursor-pointer text-center text-sm font-medium text-blue-600">Sign in with email and password</summary>
+        <div className="mt-4">
+          <LoginForm />
+        </div>
+      </details>
+    </AuthShell>
   );
 }
