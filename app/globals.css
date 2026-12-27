@@ -2,25 +2,28 @@
 
 /* Remapping the palette restyles every existing screen at once. */
 @theme {
-  --color-blue-50: #eeedff;
-  --color-blue-200: #cbc8ff;
-  --color-blue-600: #4f3ff0;
-  --color-blue-700: #3d2fd1;
-  --color-blue-800: #3022a8;
-  --color-slate-50: #f4f5fb;
-  --color-slate-900: #15173a;
-  --radius-md: 0.7rem;
-  --radius-lg: 1.25rem;
+  --color-blue-50: #eef3fb;
+  --color-blue-200: #c5d5ee;
+  --color-blue-600: #102a56;
+  --color-blue-700: #1b3c74;
+  --color-blue-800: #102a56;
+  --color-slate-50: #eef3fb;
+  --color-slate-900: #102a56;
+  --radius-md: 0.6rem;
+  --radius-lg: 1rem;
 }
 @theme inline {
   --font-sans: var(--font-geist-sans);
 }
 
 @layer base {
-  body { background: #f4f5fb; color: #15173a; font-family: var(--font-geist-sans), sans-serif; }
+  body { background: #eef3fb; color: #102a56; font-family: var(--font-geist-sans), sans-serif; }
   h1 { letter-spacing: -0.025em; }
-  input:not([type="checkbox"], [type="radio"]), select, textarea { background: #fff; min-height: 2.75rem; }
-  :focus-visible { outline: 3px solid #8b7fff; outline-offset: 2px; }
+  input:not([type="checkbox"], [type="radio"]), select, textarea { background: #fff; min-height: 2.75rem; border: 1px solid #c5d0e0; border-radius: 0.6rem; }
+  :focus-visible { outline: 3px solid #5b82c4; outline-offset: 2px; }
   button, a { transition: background-color .15s, color .15s; }
   button { cursor: pointer; }
+  main h2 { border-left: 4px solid #102a56; padding-left: .75rem; }
+  th { background: #f5f8fd; white-space: nowrap; }
+  tbody tr:hover { background: #f8faff; }
 }

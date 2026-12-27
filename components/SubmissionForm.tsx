@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { FormSection } from "./ui/FormSection";
 import { submitActivity, updateSubmission, type SubmitResult } from "../app/student/submit/actions";
 
 export type Activity = {
@@ -73,8 +74,9 @@ export function SubmissionForm({
   );
 
   return (
-    <form onSubmit={onSubmit} className="max-w-2xl space-y-4 rounded-lg border border-slate-200 bg-white p-4 md:p-5">
-      <label className="block text-sm font-medium">
+    <form onSubmit={onSubmit} className="max-w-3xl space-y-5">
+      <FormSection title="1. Activity">
+      <label className="block text-sm font-medium sm:col-span-2">
         Activity
         <select name="head" required value={head} onChange={(e) => setHead(e.target.value)} className={FIELD}>
           <option value="">Select</option>
@@ -101,15 +103,22 @@ export function SubmissionForm({
         </label>
       )}
       {rule?.rule_kind === "per_unit" && input("units", "Number of hours", "number")}
+      </FormSection>
+      <FormSection title="2. Event details">
       {input("eventName", "Event or activity name")}
       {input("organizer", "Organizer")}
       {input("activityDate", "Activity date", "date")}
       {input("certificateId", "Certificate ID (if it has one)", "text", false)}
-      <label className="block text-sm font-medium">
+      <label className="block text-sm font-medium sm:col-span-2">
         Short description
         <textarea name="description" required rows={3} defaultValue={initialValues?.description ?? ""} className={FIELD} />
       </label>
+      </FormSection>
+      <FormSection title="3. Certificate proof">
+      <div className="sm:col-span-2">
       {input("driveLink", "Google Drive link to the certificate (share as Viewer only)", "url")}
+      </div>
+      </FormSection>
       {result && (
         <p role="status" className={`text-sm ${result.ok ? "text-green-800" : "text-red-700"}`}>{result.message}</p>
       )}

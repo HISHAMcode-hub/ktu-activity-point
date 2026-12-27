@@ -23,7 +23,7 @@ async function Requests({ searchParams }: { searchParams: Promise<{ failed?: str
   const { failed } = await searchParams;
   const supabase = await createClient();
   const { data, error } = await supabase.from("faculty_requests")
-    .select("profile_id, staff_id, full_name, designation, phone, profiles!faculty_requests_profile_id_fkey(full_name, email), academic_batches(batch_year, departments(name))")
+    .select("profile_id, staff_id, full_name, designation, profiles!faculty_requests_profile_id_fkey(full_name, email), academic_batches(batch_year, departments(name))")
     .eq("status", "pending");
   if (error) return <p role="alert">Requests could not be loaded.</p>;
   return (
@@ -37,7 +37,7 @@ async function Requests({ searchParams }: { searchParams: Promise<{ failed?: str
           return (
             <li key={r.profile_id} className="rounded-lg border border-slate-200 bg-white p-4">
               <p className="font-medium break-words">{r.full_name ?? person?.full_name} ({person?.email})</p>
-              <p className="text-sm text-slate-600">{[r.designation, r.phone].filter(Boolean).join(" · ") || `Staff ID ${r.staff_id}`} · {batch?.departments?.name} {batch?.batch_year}</p>
+              <p className="text-sm text-slate-600">{r.designation ?? `Staff ID ${r.staff_id}`} · {batch?.departments?.name} {batch?.batch_year}</p>
               <form action={decide} className="mt-3 flex gap-2">
                 <input type="hidden" name="id" value={r.profile_id} />
                 <button name="decision" value="approve" className="rounded-md bg-[#102a56] px-4 py-2 text-white">Approve</button>
