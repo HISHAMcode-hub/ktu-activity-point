@@ -9,6 +9,7 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [show, setShow] = useState(false);
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -27,21 +28,16 @@ export function LoginForm() {
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-medium">
-          Email
-        </label>
-        <input id="email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2" />
+      <div className="flex items-center rounded-lg border border-slate-300 focus-within:border-[#102a56] focus-within:ring-2 focus-within:ring-[#102a56]/20">
+        <input aria-label="Email" placeholder="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-transparent px-4 py-3 outline-none" />
       </div>
-      <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium">
-          Password
-        </label>
-        <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full rounded-md border border-slate-300 px-3 py-2" />
+      <div className="flex items-center rounded-lg border border-slate-300 focus-within:border-[#102a56] focus-within:ring-2 focus-within:ring-[#102a56]/20">
+        <input aria-label="Password" placeholder="Password" type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-transparent px-4 py-3 outline-none" />
+        <button type="button" onClick={() => setShow(!show)} aria-pressed={show} className="px-4 text-sm font-medium">{show ? "Hide" : "Show"}</button>
       </div>
       {message ? <p role="status" className="text-sm text-slate-700">{message}</p> : null}
-      <button type="submit" className="w-full rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
-        Sign in
+      <button type="submit" className="w-full rounded-lg bg-[#102a56] px-4 py-3 font-medium text-white hover:bg-[#1b3a70]">
+        Login
       </button>
     </form>
   );

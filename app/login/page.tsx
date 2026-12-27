@@ -7,18 +7,16 @@ import { LoginNotice } from "../../components/LoginNotice";
 
 export default function LoginPage() {
   return (
-    <AuthShell title="Welcome" subtitle="Sign in to continue.">
+    <AuthShell title="Sign in to continue">
       <Suspense fallback={null}>
         <LoginNotice />
       </Suspense>
+      <LoginForm />
+      <div className="my-4 flex items-center gap-3 text-xs text-slate-400 before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200">
+        or
+      </div>
       <GoogleSignInButton />
       <GoogleOneTap />
-      <details className="mt-6 border-t border-slate-200 pt-4">
-        <summary className="cursor-pointer text-center text-sm font-medium text-blue-600">Sign in with email and password</summary>
-        <div className="mt-4">
-          <LoginForm />
-        </div>
-      </details>
     </AuthShell>
   );
 }
