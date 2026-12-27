@@ -15,9 +15,14 @@ function revalidateAdmin() {
   revalidatePath("/admin");
   revalidatePath("/admin/setup");
   revalidatePath("/admin/accounts");
+  revalidatePath("/admin/rules");
+  revalidatePath("/admin/faculty");
   revalidatePath("/sfa");
   revalidatePath("/sfa/reports");
+  revalidatePath("/sfa/students");
   revalidatePath("/student");
+  revalidatePath("/student/submit");
+  revalidatePath("/student/statement");
 }
 
 function parseYear(raw: string, min = 1900, max = 2300): number | null {
@@ -241,4 +246,68 @@ export async function setProfileActive(profileId: string, isActive: boolean): Pr
 
   revalidateAdmin();
   return { ok: true, message: isActive ? "Account activated." : "Account deactivated." };
+}
+
+export async function updateActivityHead(
+  id: string,
+  isActive: boolean,
+  maxPointsRaw: string,
+): Promise<AdminResult> {
+  if (!isUuid(id)) return { ok: false, message: "Invalid activity head." };
+  const trimmed = maxPointsRaw.trim();
+  const maxPoints = trimmed === "" ? null : Number(trimmed);
+  if (maxPoints !== null && (!Number.isFinite(maxPoints) || maxPoints < 0)) {
+    return { ok: false, message: "Enter a valid non-negative maximum or leave blank." };
+  }
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, message: "Please sign in again." };
+
+  const { error } = await supabase
+    .from("activity_heads")
+    .update({
+      is_active: isActive,
+      max_points_per_student: maxPoints,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (error) {
+    console.error("updateActivityHead", error.code, error.message);
+    return { ok: false, message: "Could not update activity head." };
+  }
+
+  revalidateAdmin();
+  return { ok: true, message: "Activity head updated." };
+}
+
+export async function updateGroupPointLimit(id: string, capPointsRaw: string): Promise<AdminResult> {
+  if (!isUuid(id)) return { ok: false, message: "Invalid group limit." };
+  const trimmed = capPointsRaw.trim();
+  const capPoints = trimmed === "" ? null : Number(trimmed);
+  if (capPoints !== null && (!Number.isFinite(capPoints) || capPoints < 0)) {
+    return { ok: false, message: "Enter a valid non-negative cap or leave blank for unconfirmed." };
+  }
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, message: "Please sign in again." };
+
+  const { error } = await supabase
+    .from("group_point_limits")
+    .update({
+      cap_points: capPoints,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  if (error) {
+    console.error("updateGroupPointLimit", error.code, error.message);
+    if (error.code === "23514") {
+      return { ok: false, message: "Cap points must be greater than or equal to the minimum points." };
+    }
+    return { ok: false, message: "Could not update group point limit." };
+  }
+
+  revalidateAdmin();
+  return { ok: true, message: "Group cap updated." };
 }

@@ -1,7 +1,9 @@
 import { Suspense } from "react";
-import { AdminSfaAssignmentControl, type SfaOption } from "../../components/AdminSfaAssignmentControl";
+import { AdminAssignmentsTable, type AdminStudentTableRow } from "../../components/AdminAssignmentsTable";
+import type { SfaOption } from "../../components/AdminSfaAssignmentControl";
 import { EmptyState } from "../../components/ui/EmptyState";
 import { PageHeader } from "../../components/ui/PageHeader";
+import { Skeleton } from "../../components/ui/Skeleton";
 import { requireRole, type AppRole } from "../../lib/auth";
 import { createClient } from "../../lib/supabase/server";
 
@@ -117,7 +119,7 @@ async function AdminOverview() {
 
   const activeSfaIds = new Set(activeSfas.map((s) => s.id));
 
-  const tableRows = students.map((student) => {
+  const tableRows: AdminStudentTableRow[] = students.map((student) => {
     const profile = profileById.get(student.profile_id) ?? null;
     const batch = batchById.get(student.academic_batch_id) ?? null;
     const department = batch ? departmentById.get(batch.department_id) ?? null : null;
@@ -170,63 +172,7 @@ async function AdminOverview() {
         {tableRows.length === 0 ? (
           <EmptyState message="No student records exist yet." />
         ) : (
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="stack w-full md:min-w-[960px] divide-y divide-slate-200 text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
-                <tr>
-                  <th scope="col" className="px-4 py-3">Student</th>
-                  <th scope="col" className="px-4 py-3">Email</th>
-                  <th scope="col" className="px-4 py-3">Identifier</th>
-                  <th scope="col" className="px-4 py-3">Batch</th>
-                  <th scope="col" className="px-4 py-3">Category</th>
-                  <th scope="col" className="px-4 py-3">Assigned SFA</th>
-                  <th scope="col" className="px-4 py-3">Status</th>
-                  <th scope="col" className="px-4 py-3">Assign / reassign</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {tableRows.map((row) => (
-                  <tr key={row.id} className="align-top">
-                    <td data-label="Student" className="px-4 py-3 font-medium text-slate-900">{row.name}</td>
-                    <td data-label="Email" className="px-4 py-3 text-slate-700">{row.email}</td>
-                    <td data-label="Identifier" className="px-4 py-3 font-mono text-xs text-slate-700">{row.identifier}</td>
-                    <td data-label="Batch" className="px-4 py-3 text-slate-700">{row.batchLabel}</td>
-                    <td data-label="Category" className="px-4 py-3 text-slate-700">{row.categoryLabel}</td>
-                    <td data-label="Assigned SFA" className="px-4 py-3">
-                      {row.assignedSfaName ? (
-                        row.assignedSfaIsActive ? (
-                          <span className="text-slate-900">{row.assignedSfaName}</span>
-                        ) : (
-                          <span className="text-amber-800">{row.assignedSfaName} (inactive)</span>
-                        )
-                      ) : (
-                        <span className="text-amber-800">Unassigned</span>
-                      )}
-                    </td>
-                    <td data-label="Status" className="px-4 py-3">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
-                          row.isActive
-                            ? "bg-green-50 text-green-800 ring-green-200"
-                            : "bg-slate-100 text-slate-700 ring-slate-200"
-                        }`}
-                      >
-                        {row.isActive ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td data-label="Assign / reassign" className="px-4 py-3">
-                      <AdminSfaAssignmentControl
-                        studentId={row.id}
-                        studentName={row.name}
-                        currentActiveSfaId={row.activeSfaId}
-                        sfas={activeSfas}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <AdminAssignmentsTable rows={tableRows} activeSfas={activeSfas} />
         )}
       </section>
     </>
@@ -240,7 +186,7 @@ export default function AdminDashboard() {
         title="Administrator overview"
         subtitle="System counts and student-to-SFA assignments."
       />
-      <Suspense fallback={<p className="text-sm text-slate-600">Loading dashboard…</p>}>
+      <Suspense fallback={<Skeleton />}>
         <AdminOverview />
       </Suspense>
     </>
