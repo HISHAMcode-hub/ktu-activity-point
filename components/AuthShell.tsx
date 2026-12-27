@@ -1,40 +1,37 @@
+/* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-function Art() {
-  return (
-    <svg viewBox="0 0 400 300" aria-hidden="true" className="w-full max-w-md">
-      <circle cx="200" cy="150" r="130" fill="#fff" opacity=".08" />
-      <circle cx="200" cy="150" r="90" fill="#fff" opacity=".08" />
-      <rect x="90" y="70" width="190" height="170" rx="18" fill="#fff" />
-      <rect x="112" y="94" width="90" height="10" rx="5" fill="#4f3ff0" />
-      <rect x="112" y="114" width="140" height="8" rx="4" fill="#cbc8ff" />
-      {[[118, 45], [152, 70], [186, 55], [220, 92]].map(([x, h]) => (
-        <rect key={x} x={x} y={220 - h} width="22" height={h} rx="6" fill="#8b7fff" />
-      ))}
-      <circle cx="286" cy="78" r="36" fill="#ffc857" />
-      <path d="M270 79l11 11 21-22" fill="none" stroke="#15173a" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M92 204l-44 20 44 20 44-20z" fill="#15173a" />
-      <path d="M68 236v18c12 12 36 12 48 0v-18" fill="#2b2f66" />
-      <path d="M48 224v32" stroke="#ffc857" strokeWidth="5" strokeLinecap="round" />
-    </svg>
-  );
-}
+const NAVY = "text-[#102a56]";
 
-export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+export function AuthShell({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="grid min-h-screen bg-slate-50 text-slate-900 lg:grid-cols-2">
-      <section className="flex flex-col items-center justify-center gap-6 bg-gradient-to-br from-[#4f3ff0] via-[#3d2fd1] to-[#15173a] p-8 text-center text-white">
-        <p className="text-sm font-semibold uppercase tracking-widest text-[#ffc857]">KTU Activity Points</p>
-        <h2 className="max-w-md text-3xl font-semibold">Every activity counted, all in one place.</h2>
-        <div className="hidden w-full justify-center sm:flex">
-          <Art />
+    <main className={`grid min-h-screen bg-gradient-to-br from-[#dbe7f8] via-[#eef3fb] to-white lg:grid-cols-[1.35fr_1fr] ${NAVY}`}>
+      <section className="relative hidden flex-col justify-between overflow-hidden lg:flex">
+        <div className="flex flex-col items-center gap-8 px-8 pt-16 text-center">
+          <div className="flex items-center gap-6">
+            <img src="/gcek-logo.jpg" alt="GCE Kannur emblem" className="w-32 mix-blend-multiply" />
+            <p className="border-l border-[#102a56]/50 py-4 pl-6 text-left font-serif text-2xl leading-snug xl:text-3xl">
+              Government College<br />of Engineering Kannur
+            </p>
+          </div>
+          <div>
+            <h2 className="text-4xl xl:text-5xl"><strong>KTU</strong> Activity Tracker</h2>
+            <div className="mx-auto my-4 h-0.5 w-14 bg-[#102a56]" />
+            <p className="tracking-[0.25em]">Track • Participate • Grow</p>
+          </div>
         </div>
+        <img src="/gcek-gate.webp" alt="Main gate of GCE Kannur" className="mt-6 w-full [mask-image:linear-gradient(to_bottom,transparent,black_20%)]" />
       </section>
-      <section className="flex flex-col items-center justify-center gap-4 p-6">
-        <div className="w-full max-w-sm rounded-lg border border-slate-200 bg-white p-8 shadow-xl shadow-[#4f3ff0]/10">
-          <h1 className="text-2xl font-semibold">{title}</h1>
-          <p className="mb-6 mt-1 text-sm text-slate-600">{subtitle}</p>
+
+      <section className="flex flex-col items-center justify-center gap-4 p-5">
+        <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl shadow-[#102a56]/10">
+          <img src="/gcek-logo.jpg" alt="" className="mx-auto w-28" />
+          <div className="my-3 flex items-center gap-4 text-sm font-semibold tracking-[0.4em] before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200">
+            GCEK
+          </div>
+          <p className="mb-1 text-center text-sm text-slate-500 lg:hidden">KTU Activity Tracker</p>
+          <h1 className="mb-6 text-center text-xl font-semibold">{title}</h1>
           {children}
         </div>
         <Link href="/privacy" className="text-xs text-slate-500 underline">Privacy policy</Link>
