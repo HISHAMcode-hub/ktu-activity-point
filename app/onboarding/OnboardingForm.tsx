@@ -77,8 +77,20 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
                   <option value="pwd">PwD</option>
                 </select>
               </label>
-              <label className="block text-sm font-medium">Date of joining<input name="joining" type="date" required className={field} /></label>
-              <label className="block text-sm font-medium">Expected graduation date<input name="graduation" type="date" required className={field} /></label>
+              <label className="block text-sm font-medium">
+                Date of joining
+                <input name="joining" type="date" required className={field} />
+                <span className="mt-1 block text-xs font-normal text-slate-500">
+                  An approximate date is fine (e.g., 1 Aug of your joining year). Only used to flag certificates from before you joined.
+                </span>
+              </label>
+              <label className="block text-sm font-medium">
+                Expected graduation date
+                <input name="graduation" type="date" required className={field} />
+                <span className="mt-1 block text-xs font-normal text-slate-500">
+                  An approximate date is fine (e.g., 30 Jun of your graduation year, like 2029). Just make sure the year is right.
+                </span>
+              </label>
             </>
           )}
           </FormSection>
