@@ -17,7 +17,11 @@ async function Onboarding() {
     supabase.from("faculty_requests").select("status").eq("profile_id", uid).maybeSingle(),
     supabase.from("academic_batches").select("id, batch_year, departments(name)").eq("is_active", true).order("batch_year", { ascending: false }),
   ]);
-  if (student.error || request.error || batches.error) return <p role="alert">Registration could not be loaded. Please try again.</p>;
+  if (student.error || request.error || batches.error) {
+    const failed = student.error ?? request.error ?? batches.error;
+    console.error("onboarding load", failed?.code, failed?.message);
+    return <p role="alert">Registration could not be loaded. Please try again.</p>;
+  }
   if (student.data) redirect("/student");
   if (request.data?.status === "pending") {
     return <p>Your faculty advisor request is waiting for the administrator’s approval.</p>;
