@@ -1,5 +1,5 @@
 // Public page: Google's Branding screen needs a privacy policy address.
-const CONTACT_EMAIL = "you@example.com";
+const CONTACT_EMAIL = "muhmmedhisam9551@gmail.com";
 
 const sections = [
   [
