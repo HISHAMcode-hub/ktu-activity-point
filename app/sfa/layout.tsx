@@ -5,6 +5,7 @@ import { RoleGate } from "../../components/RoleGate";
 const LINKS = [
   { href: "/sfa", label: "Pending queue" },
   { href: "/sfa/approved", label: "Approved" },
+  { href: "/sfa/students", label: "Students" },
   { href: "/sfa/reports", label: "Reports" },
 ];
 
