@@ -57,7 +57,7 @@ async function StatementContent() {
           <EmptyState message="No submissions recorded yet." />
         ) : (
           <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-            <table className="w-full min-w-[640px] divide-y divide-slate-200 text-left text-sm">
+            <table className="stack w-full md:min-w-[640px] divide-y divide-slate-200 text-left text-sm">
               <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
                 <tr>
                   <th scope="col" className="px-4 py-3">Date</th>
@@ -70,15 +70,15 @@ async function StatementContent() {
               <tbody className="divide-y divide-slate-100">
                 {activities.map((a) => (
                   <tr key={a.id}>
-                    <td className="whitespace-nowrap px-4 py-3 text-slate-700">{a.activityDate}</td>
-                    <td className="px-4 py-3 text-slate-700">
+                    <td data-label="Date" className="whitespace-nowrap px-4 py-3 text-slate-700">{a.activityDate}</td>
+                    <td data-label="Head" className="px-4 py-3 text-slate-700">
                       <span className="font-mono text-xs">{a.activityCode}</span> {a.activityHead}
                     </td>
-                    <td className="px-4 py-3 font-medium text-slate-900">{a.activityName}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Activity" className="px-4 py-3 font-medium text-slate-900">{a.activityName}</td>
+                    <td data-label="Status" className="px-4 py-3">
                       <StatusBadge status={a.status as SubmissionStatus} />
                     </td>
-                    <td className="px-4 py-3 text-right text-slate-900">
+                    <td data-label="Awarded" className="px-4 py-3 text-right text-slate-900">
                       {a.awardedPoints === null ? "—" : a.awardedPoints}
                     </td>
                   </tr>
