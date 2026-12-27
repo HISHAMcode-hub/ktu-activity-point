@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { FormSection } from "../../components/ui/FormSection";
 import { createClient } from "../../lib/supabase/client";
 
 export type Batch = { id: string; label: string };
@@ -26,7 +27,7 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
           p_joining: data.joining, p_graduation: data.graduation,
         })
       : await supabase.rpc("request_faculty", {
-          p_full_name: data.fullName, p_designation: data.designation, p_phone: data.phone, p_batch_id: data.batch,
+          p_full_name: data.fullName, p_designation: data.designation, p_batch_id: data.batch,
         });
     if (error) {
       setBusy(false);
@@ -47,7 +48,8 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
         ))}
       </div>
       {role && (
-        <form key={role} onSubmit={submit} className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+        <form key={role} onSubmit={submit} className="space-y-5">
+          <FormSection title="Your details">
           {role === "student" ? (
             <label className="block text-sm font-medium">Register number
               <input name="identifier" required className={field} />
@@ -56,9 +58,10 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
             <>
               <label className="block text-sm font-medium">Full name<input name="fullName" autoComplete="name" required className={field} /></label>
               <label className="block text-sm font-medium">Designation<input name="designation" placeholder="Assistant Professor" required className={field} /></label>
-              <label className="block text-sm font-medium">Phone number<input name="phone" type="tel" autoComplete="tel" required className={field} /></label>
             </>
           )}
+          </FormSection>
+          <FormSection title="Class details">
           <label className="block text-sm font-medium">{role === "student" ? "Your batch" : "Batch you advise"}
             <select name="batch" required defaultValue="" className={field}>
               <option value="" disabled>Select a batch</option>
@@ -78,6 +81,7 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
               <label className="block text-sm font-medium">Expected graduation date<input name="graduation" type="date" required className={field} /></label>
             </>
           )}
+          </FormSection>
           {message && <p role="alert" className="text-sm text-red-700">{message}</p>}
           <button type="submit" disabled={busy} className="w-full rounded-md bg-[#102a56] px-4 py-2.5 font-medium text-white disabled:opacity-50">
             {role === "student" ? "Register" : "Send for approval"}

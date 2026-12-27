@@ -1,5 +1,7 @@
 "use client";
 
+import { createClient } from "../lib/supabase/client";
+
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import {
@@ -88,6 +90,17 @@ export function AdminAccountsManager({
       const res = await setProfileRole(profileId, role);
       setFeedback(res);
       if (res.ok) router.refresh();
+    });
+  }
+
+  function onDelete(profileId: string, email: string) {
+    const typed = window.prompt(`This permanently deletes the account and any activity records. Type ${email} to confirm.`);
+    if (typed?.trim() !== email) return;
+    setFeedback(null);
+    start(async () => {
+      const { error } = await createClient().rpc("admin_delete_account", { p_profile_id: profileId });
+      setFeedback(error ? { ok: false, message: error.message } : { ok: true, message: "Account deleted." });
+      if (!error) router.refresh();
     });
   }
 
@@ -279,6 +292,11 @@ export function AdminAccountsManager({
                       >
                         {p.is_active ? "Active" : "Inactive"}
                       </button>
+                      {!isSelf && p.role !== "administrator" && (
+                        <button type="button" disabled={pending} onClick={() => onDelete(p.id, p.email)} className="ml-3 text-xs font-medium text-red-700 underline disabled:opacity-60">
+                          Delete
+                        </button>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       {student ? (

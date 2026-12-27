@@ -41,7 +41,7 @@ async function Onboarding() {
 
 export default function OnboardingPage() {
   return (
-    <main className="mx-auto max-w-lg space-y-4 p-4 sm:p-8">
+    <main className="mx-auto max-w-2xl space-y-4 p-4 sm:p-8">
       <h1 className="text-2xl font-semibold">Complete your registration</h1>
       <Suspense fallback={<p>Loading…</p>}>
         <Onboarding />
