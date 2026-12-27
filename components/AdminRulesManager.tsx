@@ -46,10 +46,10 @@ function GroupLimitControl({ row }: { row: GroupLimitRow }) {
 
   return (
     <tr className="align-top">
-      <td className="px-4 py-3 font-medium text-slate-900">{row.groupName}</td>
-      <td className="px-4 py-3 text-slate-700">{CATEGORY_LABELS[row.category]}</td>
-      <td className="px-4 py-3 text-slate-700">{row.minimumPoints}</td>
-      <td className="px-4 py-3">
+      <td data-label="Group" className="px-4 py-3 font-medium text-slate-900">{row.groupName}</td>
+      <td data-label="Category" className="px-4 py-3 text-slate-700">{CATEGORY_LABELS[row.category]}</td>
+      <td data-label="Minimum" className="px-4 py-3 text-slate-700">{row.minimumPoints}</td>
+      <td data-label="Cap points" className="px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="number"
@@ -105,12 +105,12 @@ function ActivityHeadRow({ row }: { row: ActivityHeadRuleRow }) {
 
   return (
     <tr className="align-top">
-      <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-700">{row.code}</td>
-      <td className="px-4 py-3">
+      <td data-label="Code" className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-700">{row.code}</td>
+      <td data-label="Activity head" className="px-4 py-3">
         <p className="font-medium text-slate-900">{row.name}</p>
         <p className="text-xs text-slate-500">{row.groupName} · {row.ruleSummary}</p>
       </td>
-      <td className="px-4 py-3">
+      <td data-label="Max / student" className="px-4 py-3">
         <input
           type="number"
           min="0"
@@ -126,7 +126,7 @@ function ActivityHeadRow({ row }: { row: ActivityHeadRuleRow }) {
           className="w-28 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 disabled:opacity-60"
         />
       </td>
-      <td className="px-4 py-3">
+      <td data-label="Status" className="px-4 py-3">
         <button
           type="button"
           disabled={pending}
@@ -140,7 +140,7 @@ function ActivityHeadRow({ row }: { row: ActivityHeadRuleRow }) {
           {isActive ? "Active" : "Inactive"}
         </button>
       </td>
-      <td className="px-4 py-3">
+      <td data-label="Action" className="px-4 py-3">
         <button
           type="button"
           disabled={pending}
@@ -190,7 +190,7 @@ export function AdminRulesManager({
           </p>
         </div>
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full min-w-[600px] divide-y divide-slate-200 text-left text-sm">
+          <table className="stack w-full divide-y divide-slate-200 text-left text-sm md:min-w-[600px]">
             <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
               <tr>
                 <th scope="col" className="px-4 py-3">Group</th>
@@ -238,7 +238,7 @@ export function AdminRulesManager({
           </div>
         </div>
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full min-w-[760px] divide-y divide-slate-200 text-left text-sm">
+          <table className="stack w-full divide-y divide-slate-200 text-left text-sm md:min-w-[760px]">
             <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
               <tr>
                 <th scope="col" className="px-4 py-3">Code</th>

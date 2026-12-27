@@ -108,7 +108,7 @@ export function AdminAssignmentsTable({
         <EmptyState message="No students match your filters." />
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full min-w-[960px] divide-y divide-slate-200 text-left text-sm">
+          <table className="stack w-full divide-y divide-slate-200 text-left text-sm md:min-w-[960px]">
             <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
               <tr>
                 <th scope="col" className="px-4 py-3">Student</th>
@@ -124,12 +124,12 @@ export function AdminAssignmentsTable({
             <tbody className="divide-y divide-slate-100">
               {visible.map((row) => (
                 <tr key={row.id} className="align-top">
-                  <td className="px-4 py-3 font-medium text-slate-900">{row.name}</td>
-                  <td className="px-4 py-3 text-slate-700">{row.email}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-slate-700">{row.identifier}</td>
-                  <td className="px-4 py-3 text-slate-700">{row.batchLabel}</td>
-                  <td className="px-4 py-3 text-slate-700">{row.categoryLabel}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Student" className="px-4 py-3 font-medium text-slate-900">{row.name}</td>
+                  <td data-label="Email" className="px-4 py-3 text-slate-700">{row.email}</td>
+                  <td data-label="Identifier" className="px-4 py-3 font-mono text-xs text-slate-700">{row.identifier}</td>
+                  <td data-label="Batch" className="px-4 py-3 text-slate-700">{row.batchLabel}</td>
+                  <td data-label="Category" className="px-4 py-3 text-slate-700">{row.categoryLabel}</td>
+                  <td data-label="Assigned SFA" className="px-4 py-3">
                     {row.assignedSfaName ? (
                       row.assignedSfaIsActive ? (
                         <span className="text-slate-900">{row.assignedSfaName}</span>
@@ -140,7 +140,7 @@ export function AdminAssignmentsTable({
                       <span className="text-amber-800">Unassigned</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Status" className="px-4 py-3">
                     <span
                       className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
                         row.isActive
@@ -151,7 +151,7 @@ export function AdminAssignmentsTable({
                       {row.isActive ? "Active" : "Inactive"}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Assign / reassign" className="px-4 py-3">
                     <AdminSfaAssignmentControl
                       studentId={row.id}
                       studentName={row.name}
