@@ -1,13 +1,26 @@
 # Dev A implementation progress
 
-Updated: 2026-12-25 (Options A, B, and C implemented)
+Updated: 2026-12-27 (final polish: /admin/rules, /admin filters, user guide, cleanup)
 
 ## Repository state
 
-- Branch: `dev-a`, fast-forwarded to `origin/main` (`bf84624`, including friend's
-  PR #9 `feature/ui-and-pages` and merged PR #10).
-- Migrations `001`–`012` are applied on the development Supabase project and
-  the 3-day `keep-alive.yml` GitHub Actions workflow runs green.
+- Branch: `dev-a`, synced from `origin/main` (`35d41bf`, PRs #19–#25) plus
+  onboarding date helper text (`18e82f8`).
+- Removed stray PR #12 artifacts (`ktu-fix.patch`,
+  `reference/dev-b-frontend-part2.zip`).
+- Added `docs/user-guide.md` (shareable Student & SFA quick-start guide),
+  refreshed `README.md` and `supabase/README.md` to reflect all live routes and
+  migrations through `202612300002_faculty_request_without_phone.sql`.
+- Added `/admin/rules` (`app/admin/rules/page.tsx`,
+  `components/AdminRulesManager.tsx`, `updateActivityHead` /
+  `updateGroupPointLimit` in `app/admin/actions.ts`) to toggle activity heads
+  and update caps/group limits under existing admin RLS once SFA decisions
+  #4 and #5 are settled.
+- Added search, batch, assignment, and account-status filters to `/admin`
+  (`components/AdminAssignmentsTable.tsx`).
+- Migrations `001`–`012` are verified via `verify_rls_and_rules.sql`
+  (`10/10 PASS`) and the 3-day `keep-alive.yml` GitHub Actions workflow runs
+  green.
 - No production Supabase project was contacted. No local `psql`, `pg_ctl`,
   Docker/Podman CLI, or Supabase CLI is available to execute migrations locally;
   migrations 006–010 were applied and smoke-tested manually on a development

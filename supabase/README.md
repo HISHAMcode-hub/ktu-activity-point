@@ -32,7 +32,7 @@ this repository.
 This initial migration does not define SFA assignments, point rules,
 submissions, or evidence storage.
 
-## Apply migrations 0005–0012 (required)
+## Apply migrations 0005–0018 (required)
 
 Run `migrations/202612220005_scoring_and_activity_catalog.sql` after 0004, then
 apply migrations `202612230001_scoring_integrity_and_shared_caps.sql` and
@@ -64,6 +64,15 @@ keep-alive workflow without exposing any table data to `anon`. Migrations
 (admin SFA assignment, student submission, SFA review); apply 011 and 012 next,
 and run full automated integration tests and confirm the required KTU/SFA
 decisions before applying them to production.
+
+Additional `@gcek.ac.in` Google Sign-In, onboarding, and admin migrations:
+- `202612270001_block_email_change_outside_college.sql` (blocks changing email outside `@gcek.ac.in`)
+- `202612270002_college_signup_hook.sql` (Before User Created Auth hook restricting sign-ups to `@gcek.ac.in`)
+- `202612280001_onboarding.sql` (`faculty_requests`, `register_student`, `request_faculty`, `decide_faculty_request`, `assign_batch_advisor`)
+- `202612290001_admin_delete_account.sql` (administrator account deletion RPC)
+- `202612300001_faculty_request_details.sql` & `202612300002_faculty_request_without_phone.sql` (faculty advisor name/designation details)
+
+Verification scripts: `verify_rls_and_rules.sql`, `tests/email_change.sql`, and `tests/signup_hook.sql` (see `docs/google-signin.md` for Auth Hook setup order).
 Migration 005 adds the submission points columns,
 the `student_group_points` view, the four-argument `review_submission`
 function, the thresholds for all categories and the activity list. It replaces
