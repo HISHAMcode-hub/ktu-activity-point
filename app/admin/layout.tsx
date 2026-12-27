@@ -4,6 +4,8 @@ import { RoleGate } from "../../components/RoleGate";
 
 const LINKS = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/setup", label: "Departments & batches" },
+  { href: "/admin/accounts", label: "Students & accounts" },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

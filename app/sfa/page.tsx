@@ -13,7 +13,7 @@ async function QueueContent() {
     supabase
     .from("submissions")
     .select(
-      "id, student_id, activity_head_id, activity_name, organiser, activity_date, certificate_id, description, evidence_url, units, activity_date_outside_study_period, students(student_identifier, profiles(full_name)), activity_heads(code, name, is_active, max_points_per_student, point_rules(fixed_points, points_per_unit, max_units_per_student)), point_rule_options(option_label, points)",
+      "id, student_id, activity_head_id, activity_name, organiser, activity_date, certificate_id, description, evidence_url, units, activity_date_outside_study_period, students(student_identifier, profiles(full_name)), activity_heads(code, name, is_active, max_points_per_student, activity_groups(code, name), point_rules(fixed_points, points_per_unit, max_units_per_student)), point_rule_options(option_label, points)",
     )
     .eq("status", "submitted")
     .order("created_at"),

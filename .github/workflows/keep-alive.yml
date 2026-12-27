@@ -10,7 +10,7 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase PostgREST endpoint
+      - name: Ping Supabase keep_alive RPC
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
@@ -19,9 +19,25 @@ jobs:
             echo "Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secrets."
             exit 1
           fi
-          status=$(curl --silent --show-error --output /dev/null --write-out "%{http_code}" \
-            --header "apikey: ${SUPABASE_ANON_KEY}" \
-            --header "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
-            "${SUPABASE_URL%/}/rest/v1/activity_groups?select=id&limit=1")
+          url="${SUPABASE_URL%/}/rest/v1/rpc/keep_alive"
+          if [[ "$SUPABASE_ANON_KEY" == eyJ* ]]; then
+            status=$(curl --silent --show-error --output /tmp/keepalive_body --write-out "%{http_code}" \
+              --request POST \
+              --header "apikey: ${SUPABASE_ANON_KEY}" \
+              --header "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+              --header "Content-Type: application/json" \
+              --data '{}' \
+              "$url")
+          else
+            status=$(curl --silent --show-error --output /tmp/keepalive_body --write-out "%{http_code}" \
+              --request POST \
+              --header "apikey: ${SUPABASE_ANON_KEY}" \
+              --header "Content-Type: application/json" \
+              --data '{}' \
+              "$url")
+          fi
           echo "HTTP status: ${status}"
-          test "$status" -ge 200 -a "$status" -lt 300
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            cat /tmp/keepalive_body
+            exit 1
+          fi

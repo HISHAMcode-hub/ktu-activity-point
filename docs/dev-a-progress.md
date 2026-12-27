@@ -1,15 +1,13 @@
 # Dev A implementation progress
 
-Updated: 2026-12-25 (handbook audit, SRS gaps, keep-alive, and README)
+Updated: 2026-12-25 (Options A, B, and C implemented)
 
 ## Repository state
 
-- Branch: `dev-a` at `8edcf8d`, tracking `origin/dev-a` (in sync; PR #7 merged
-  per user, Vercel deployed).
-- Reverted the unexplained `package-lock.json` metadata diff (`libc: glibc`
-  deletions) so the lockfile matches `npm ci` in CI.
-- Database migrations now run in filename order from 001 through 011.
-  `202612250001_handbook_shared_cap_buckets.sql` is migration 011.
+- Branch: `dev-a`, fast-forwarded to `origin/main` (`bf84624`, including friend's
+  PR #9 `feature/ui-and-pages` and merged PR #10).
+- Migrations `001`–`012` are applied on the development Supabase project and
+  the 3-day `keep-alive.yml` GitHub Actions workflow runs green.
 - No production Supabase project was contacted. No local `psql`, `pg_ctl`,
   Docker/Podman CLI, or Supabase CLI is available to execute migrations locally;
   migrations 006–010 were applied and smoke-tested manually on a development
@@ -101,6 +99,25 @@ Updated: 2026-12-25 (handbook audit, SRS gaps, keep-alive, and README)
 - Added migration contract tests for migrations 010 and 011 in
   `lib/review-migration.test.ts` and updated `lib/action-validation.test.ts`
   for `"revoked"`.
+- Completed Options A, B, and C:
+  - **Option A — Admin management UI (`FR-22`):** added actions in
+    `app/admin/actions.ts`, `/admin/setup` (`components/AdminSetupForms.tsx`),
+    and `/admin/accounts` (`components/AdminAccountsManager.tsx`) for managing
+    departments, academic batches, student records, profile roles, and
+    active/inactive flags under existing admin RLS (with self-lockout guards).
+  - **Option B — SFA filters (`FR-9`) & Student statement (`FR-16`):** added
+    group/head/date filters to `components/PendingQueue.tsx` (selecting
+    `activity_groups(code, name)` in `app/sfa/page.tsx`) and built printable
+    `/student/statement` (`components/PrintButton.tsx`) backed by the existing
+    `getMyStatement()` helper.
+  - **Option C — Backup & SQL verification (`NFR-8`):** added
+    `.github/workflows/weekly-backup.yml` (manual-only with fail-closed
+    private-repo guard; uncomment `schedule` and add `SUPABASE_DB_URL` once
+    repo is switched to Private) and read-only
+    `supabase/verify_rls_and_rules.sql` checking RLS, `SECURITY DEFINER`
+    helpers, triggers, unresolved-rule safeguards, cap buckets, and `anon`
+    isolation. All 10 SQL checks returned `PASS` in the dev Supabase SQL
+    Editor.
 - Updated Supabase migration/setup guidance and retained explicit decision
   blockers.
 

@@ -25,6 +25,7 @@ export type Pending = {
     name: string;
     is_active: boolean;
     max_points_per_student: number | null;
+    activity_groups?: { code: string; name: string } | null;
     point_rules: { fixed_points: number | null; points_per_unit: number | null; max_units_per_student: number | null } | null;
   };
   point_rule_options: { option_label: string; points: number } | null;
@@ -49,19 +50,51 @@ function maxPoints(s: Pending): number | null {
 
 export function PendingQueue({ items }: { items: Pending[] }) {
   const [query, setQuery] = useState("");
+  const [groupFilter, setGroupFilter] = useState("");
+  const [headFilter, setHeadFilter] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [points, setPoints] = useState("");
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
 
+  const groups = [...new Map(
+    items
+      .map((s) => s.activity_heads.activity_groups)
+      .filter((g): g is { code: string; name: string } => Boolean(g))
+      .map((g) => [g.code, g]),
+  ).values()].sort((a, b) => a.code.localeCompare(b.code));
+
+  const heads = [...new Map(
+    items
+      .filter((s) => !groupFilter || s.activity_heads.activity_groups?.code === groupFilter)
+      .map((s) => [s.activity_head_id, { id: s.activity_head_id, code: s.activity_heads.code, name: s.activity_heads.name }]),
+  ).values()].sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+
+  const hasFilters = Boolean(query.trim() || groupFilter || headFilter || fromDate || toDate);
+
   const q = query.trim().toLowerCase();
-  const visible = items.filter((s) =>
-    `${s.students.profiles?.full_name} ${s.students.student_identifier} ${s.activity_name} ${s.activity_heads.name}`
+  const visible = items.filter((s) => {
+    if (groupFilter && s.activity_heads.activity_groups?.code !== groupFilter) return false;
+    if (headFilter && s.activity_head_id !== headFilter) return false;
+    if (fromDate && s.activity_date < fromDate) return false;
+    if (toDate && s.activity_date > toDate) return false;
+    if (!q) return true;
+    return `${s.students.profiles?.full_name ?? ""} ${s.students.student_identifier} ${s.activity_name} ${s.activity_heads.code} ${s.activity_heads.name}`
       .toLowerCase()
-      .includes(q),
-  );
+      .includes(q);
+  });
   const selected = items.find((s) => s.id === selectedId);
+
+  function clearFilters() {
+    setQuery("");
+    setGroupFilter("");
+    setHeadFilter("");
+    setFromDate("");
+    setToDate("");
+  }
 
   function select(s: Pending) {
     setSelectedId(s.id);
@@ -96,7 +129,70 @@ export function PendingQueue({ items }: { items: Pending[] }) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <section className="min-w-0">
-        <input aria-label="Search" placeholder="Search student or activity" value={query} onChange={(e) => setQuery(e.target.value)} className={`${FIELD} mb-3 bg-white`} />
+        <div className="mb-3 space-y-2">
+          <input aria-label="Search" placeholder="Search student or activity" value={query} onChange={(e) => setQuery(e.target.value)} className={`${FIELD} bg-white`} />
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="block text-xs font-medium text-slate-600">
+              Group
+              <select
+                aria-label="Filter by group"
+                value={groupFilter}
+                onChange={(e) => {
+                  setGroupFilter(e.target.value);
+                  setHeadFilter("");
+                }}
+                className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-normal text-slate-900"
+              >
+                <option value="">All groups</option>
+                {groups.map((g) => (
+                  <option key={g.code} value={g.code}>{g.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-xs font-medium text-slate-600">
+              Activity head
+              <select
+                aria-label="Filter by activity head"
+                value={headFilter}
+                onChange={(e) => setHeadFilter(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-normal text-slate-900"
+              >
+                <option value="">All heads</option>
+                {heads.map((h) => (
+                  <option key={h.id} value={h.id}>{h.code} {h.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-xs font-medium text-slate-600">
+              From date
+              <input
+                type="date"
+                aria-label="Filter from date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-normal text-slate-900"
+              />
+            </label>
+            <label className="block text-xs font-medium text-slate-600">
+              To date
+              <input
+                type="date"
+                aria-label="Filter to date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="mt-1 block w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-normal text-slate-900"
+              />
+            </label>
+          </div>
+          {hasFilters ? (
+            <div className="flex items-center justify-between text-xs text-slate-600">
+              <span>Showing {visible.length} of {items.length}</span>
+              <button type="button" onClick={clearFilters} className="font-medium text-blue-700 underline">
+                Clear filters
+              </button>
+            </div>
+          ) : null}
+        </div>
         {visible.length === 0 ? (
           <EmptyState message="Nothing is waiting for review." />
         ) : (
