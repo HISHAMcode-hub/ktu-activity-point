@@ -25,7 +25,9 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
           p_register_no: data.identifier, p_batch_id: data.batch, p_category: data.category,
           p_joining: data.joining, p_graduation: data.graduation,
         })
-      : await supabase.rpc("request_faculty", { p_staff_id: data.identifier, p_batch_id: data.batch });
+      : await supabase.rpc("request_faculty", {
+          p_full_name: data.fullName, p_designation: data.designation, p_phone: data.phone, p_batch_id: data.batch,
+        });
     if (error) {
       setBusy(false);
       setMessage(error.code === "23505" ? "That register number is already registered. Contact your administrator." : "Could not save. Check the details and try again.");
@@ -46,9 +48,17 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
       </div>
       {role && (
         <form key={role} onSubmit={submit} className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
-          <label className="block text-sm font-medium">{role === "student" ? "Register number" : "Staff ID"}
-            <input name="identifier" required className={field} />
-          </label>
+          {role === "student" ? (
+            <label className="block text-sm font-medium">Register number
+              <input name="identifier" required className={field} />
+            </label>
+          ) : (
+            <>
+              <label className="block text-sm font-medium">Full name<input name="fullName" autoComplete="name" required className={field} /></label>
+              <label className="block text-sm font-medium">Designation<input name="designation" placeholder="Assistant Professor" required className={field} /></label>
+              <label className="block text-sm font-medium">Phone number<input name="phone" type="tel" autoComplete="tel" required className={field} /></label>
+            </>
+          )}
           <label className="block text-sm font-medium">{role === "student" ? "Your batch" : "Batch you advise"}
             <select name="batch" required defaultValue="" className={field}>
               <option value="" disabled>Select a batch</option>
