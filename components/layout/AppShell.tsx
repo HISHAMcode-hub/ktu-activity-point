@@ -40,7 +40,7 @@ function ActiveSidebarLinks({ links }: { links: NavLink[] }) {
 export function AppShell({ title, links, children }: { title: string; links: NavLink[]; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 md:flex">
-      <aside className="sticky top-0 z-10 border-b border-slate-200 bg-white md:border-r md:h-screen md:w-64 md:shrink-0 print:hidden">
+      <aside className="border-b border-slate-200 bg-white md:border-r md:sticky md:top-0 md:h-screen md:w-64 md:shrink-0 print:hidden">
         <div className="flex items-center gap-3 px-5 pt-4 pb-3 md:py-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/gcek-logo.jpg" alt="" className="w-11" />
@@ -49,7 +49,7 @@ export function AppShell({ title, links, children }: { title: string; links: Nav
             <p className="text-sm text-slate-500">{title}</p>
           </div>
         </div>
-        <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col">
+        <nav aria-label="Main" className="flex flex-wrap gap-1 px-3 pb-3 md:flex-col md:flex-nowrap">
           <Suspense fallback={<SidebarLinks links={links} />}>
             <ActiveSidebarLinks links={links} />
           </Suspense>

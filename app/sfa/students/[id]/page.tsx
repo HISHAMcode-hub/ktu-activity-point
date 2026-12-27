@@ -58,19 +58,19 @@ async function Profile({ params }: { params: Promise<{ id: string }> }) {
         <p className="text-sm text-slate-600">No approved activities yet.</p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full text-left text-sm">
+          <table className="stack w-full text-left text-sm">
             <thead className="bg-slate-50">
               <tr>{["Activity", "Date", "Category", "Activity head", "Points awarded", "Certificate"].map((h) => <th key={h} className="p-3">{h}</th>)}</tr>
             </thead>
             <tbody>
               {activities.map((a) => (
                 <tr key={a.id} className="border-t border-slate-200 align-top">
-                  <td className="p-3">{a.activity_name}<br /><span className="text-slate-500">{a.organiser}</span></td>
-                  <td className="p-3 whitespace-nowrap">{a.activity_date}</td>
-                  <td className="p-3">{a.activity_heads?.activity_groups?.name}</td>
-                  <td className="p-3">{a.activity_heads?.code} {a.activity_heads?.name}</td>
-                  <td className="p-3">{a.awarded_points ?? "-"}</td>
-                  <td className="p-3"><a href={a.evidence_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Open</a></td>
+                  <td data-label="Activity" className="p-3"><span>{a.activity_name}<br /><span className="text-slate-500">{a.organiser}</span></span></td>
+                  <td data-label="Date" className="p-3 whitespace-nowrap">{a.activity_date}</td>
+                  <td data-label="Category" className="p-3">{a.activity_heads?.activity_groups?.name}</td>
+                  <td data-label="Activity head" className="p-3">{a.activity_heads?.code} {a.activity_heads?.name}</td>
+                  <td data-label="Points awarded" className="p-3">{a.awarded_points ?? "-"}</td>
+                  <td data-label="Certificate" className="p-3"><a href={a.evidence_url} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline">Open</a></td>
                 </tr>
               ))}
             </tbody>

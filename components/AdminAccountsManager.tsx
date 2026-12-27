@@ -245,7 +245,7 @@ export function AdminAccountsManager({
           />
         </div>
         <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-          <table className="w-full min-w-[760px] divide-y divide-slate-200 text-left text-sm">
+          <table className="stack w-full md:min-w-[760px] divide-y divide-slate-200 text-left text-sm">
             <thead className="bg-slate-50 text-xs font-medium uppercase tracking-wide text-slate-600">
               <tr>
                 <th scope="col" className="px-4 py-3">Name</th>
@@ -261,12 +261,12 @@ export function AdminAccountsManager({
                 const student = studentByProfileId.get(p.id);
                 return (
                   <tr key={p.id}>
-                    <td className="px-4 py-3 font-medium text-slate-900">
+                    <td data-label="Name" className="px-4 py-3 font-medium text-slate-900">
                       {p.full_name}
                       {isSelf ? <span className="ml-1 text-xs text-slate-500">(you)</span> : null}
                     </td>
-                    <td className="px-4 py-3 text-slate-700">{p.email}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Email" className="px-4 py-3 text-slate-700">{p.email}</td>
+                    <td data-label="Role" className="px-4 py-3">
                       <select
                         aria-label={`Role for ${p.full_name}`}
                         value={p.role}
@@ -279,7 +279,7 @@ export function AdminAccountsManager({
                         <option value="administrator">administrator</option>
                       </select>
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Status" className="px-4 py-3">
                       <button
                         type="button"
                         disabled={pending || (isSelf && p.is_active)}
@@ -298,7 +298,7 @@ export function AdminAccountsManager({
                         </button>
                       )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td data-label="Student record" className="px-4 py-3">
                       {student ? (
                         <button
                           type="button"
