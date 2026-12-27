@@ -2,10 +2,16 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignOutButton } from "../components/SignOutButton";
 import { getProfile } from "../lib/auth";
+import { createClient } from "../lib/supabase/server";
 
 async function Home() {
   const profile = await getProfile();
-  if (profile?.role === "student") redirect("/student");
+  if (profile?.role === "student") {
+    // Row Level Security shows a student only their own record.
+    const supabase = await createClient();
+    const { data, error } = await supabase.from("students").select("id").maybeSingle();
+    redirect(!error && !data ? "/onboarding" : "/student");
+  }
   if (profile?.role === "sfa") redirect("/sfa");
   if (profile?.role === "administrator") redirect("/admin");
   return (
