@@ -18,8 +18,8 @@ export function GoogleSignInButton({ next = "/" }: { next?: string }) {
         // After Google, the browser comes back here. This URL must be in
         // Supabase, Authentication, URL Configuration, Redirect URLs.
         redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-        // hd only hints which accounts to show. The database enforces the domain.
-        queryParams: { hd: COLLEGE_EMAIL_DOMAIN, prompt: "select_account" },
+        // Show every signed-in account. The database enforces the domain.
+        queryParams: { prompt: "select_account" },
       },
     });
     if (startError) {

@@ -28,7 +28,6 @@ export function GoogleOneTap() {
     google.initialize({
       client_id: clientId,
       nonce: hashed,
-      hd: "gcek.ac.in",
       use_fedcm_for_prompt: true,
       callback: async ({ credential }: { credential: string }) => {
         const { error } = await createClient().auth.signInWithIdToken({ provider: "google", token: credential, nonce });
