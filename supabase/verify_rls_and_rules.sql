@@ -63,22 +63,30 @@ with checks as (
     ) = 2
 
   union all
-  -- 5. Unresolved heads 2.12 and 2.21 stay inactive (decision #4)
+  -- 5. Confirmed heads 2.12 and 2.21 active with approved caps (decision #4)
   select
-    'Heads 2.12 and 2.21 remain inactive pending decision 4',
-    not exists (
+    'Heads 2.12 (30) and 2.21 (5) active per decision 4',
+    exists (
       select 1 from public.activity_heads
-      where code in ('2.12', '2.21') and is_active
+      where code = '2.12' and is_active and max_points_per_student = 30
+    )
+    and exists (
+      select 1 from public.activity_heads
+      where code = '2.21' and is_active and max_points_per_student = 5
     )
 
   union all
-  -- 6. Lateral and PwD caps remain NULL (decision #5)
+  -- 6. Confirmed lateral (30) and PwD (20) group caps set (decision #5)
   select
-    'Lateral and PwD group caps remain NULL pending decision 5',
-    not exists (
-      select 1 from public.group_point_limits
-      where category in ('lateral', 'pwd') and cap_points is not null
-    )
+    'Lateral (30) and PwD (20) group caps configured per decision 5',
+    (
+      select count(*) from public.group_point_limits
+      where category = 'lateral' and minimum_points = 30 and cap_points = 30
+    ) = 3
+    and (
+      select count(*) from public.group_point_limits
+      where category = 'pwd' and minimum_points = 20 and cap_points = 20
+    ) = 3
 
   union all
   -- 7. All 10 Table 2 shared cap buckets exist (migrations 006 + 011)
@@ -95,14 +103,14 @@ with checks as (
     ) = 10
 
   union all
-  -- 8. At most one active SFA assignment per student
+  -- 8. No duplicate active (student, SFA) assignments
   select
-    'No student has multiple active SFA assignments',
+    'No duplicate active (student, SFA) assignments',
     not exists (
       select 1
       from public.sfa_assignments
       where ended_at is null
-      group by student_id
+      group by student_id, sfa_profile_id
       having count(*) > 1
     )
 

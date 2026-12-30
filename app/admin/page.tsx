@@ -110,7 +110,14 @@ async function AdminOverview() {
   const profileById = new Map(profiles.map((p) => [p.id, p]));
   const batchById = new Map(batches.map((b) => [b.id, b]));
   const departmentById = new Map(departments.map((d) => [d.id, d]));
-  const assignmentByStudentId = new Map(assignments.map((a) => [a.student_id, a.sfa_profile_id]));
+  const assignmentsByStudentId = new Map<string, string[]>();
+  for (const assignment of assignments) {
+    const list = assignmentsByStudentId.get(assignment.student_id) ?? [];
+    if (!list.includes(assignment.sfa_profile_id)) {
+      list.push(assignment.sfa_profile_id);
+    }
+    assignmentsByStudentId.set(assignment.student_id, list);
+  }
 
   const activeSfas: SfaOption[] = profiles
     .filter((p) => p.role === "sfa" && p.is_active)
@@ -123,9 +130,15 @@ async function AdminOverview() {
     const profile = profileById.get(student.profile_id) ?? null;
     const batch = batchById.get(student.academic_batch_id) ?? null;
     const department = batch ? departmentById.get(batch.department_id) ?? null : null;
-    const assignedSfaId = assignmentByStudentId.get(student.id) ?? null;
-    const assignedSfaProfile = assignedSfaId ? profileById.get(assignedSfaId) ?? null : null;
-    const hasActiveSfa = assignedSfaId !== null && activeSfaIds.has(assignedSfaId);
+    const assignedSfaIds = assignmentsByStudentId.get(student.id) ?? [];
+    const assignedSfas = assignedSfaIds
+      .map((sfaId) => ({
+        id: sfaId,
+        name: profileById.get(sfaId)?.full_name ?? "Unknown SFA",
+        isActive: activeSfaIds.has(sfaId),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const hasActiveSfa = assignedSfas.some((s) => s.isActive);
 
     return {
       id: student.id,
@@ -135,14 +148,13 @@ async function AdminOverview() {
       batchLabel: batch ? (department ? `${department.code} ${batch.batch_year}` : String(batch.batch_year)) : "—",
       categoryLabel: CATEGORY_LABELS[student.category],
       isActive: profile?.is_active ?? false,
-      assignedSfaName: assignedSfaProfile?.full_name ?? null,
-      assignedSfaIsActive: hasActiveSfa,
-      activeSfaId: hasActiveSfa ? assignedSfaId : null,
+      assignedSfas,
+      hasActiveSfa,
     };
   });
 
   const totalStudents = studentsRes.count ?? students.length;
-  const studentsWithoutActiveSfa = tableRows.filter((row) => !row.assignedSfaIsActive).length;
+  const studentsWithoutActiveSfa = tableRows.filter((row) => !row.hasActiveSfa).length;
   const totalSubmissions = totalSubmissionsRes.count ?? 0;
   const pendingSubmissions = pendingSubmissionsRes.count ?? 0;
   const approvedSubmissions = approvedSubmissionsRes.count ?? 0;

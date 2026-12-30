@@ -13,20 +13,21 @@ export type SfaOption = {
 export function AdminSfaAssignmentControl({
   studentId,
   studentName,
-  currentActiveSfaId,
+  assignedSfaIds,
   sfas,
 }: {
   studentId: string;
   studentName: string;
-  currentActiveSfaId: string | null;
+  assignedSfaIds: string[];
   sfas: SfaOption[];
 }) {
   const router = useRouter();
-  const [selectedSfaId, setSelectedSfaId] = useState(currentActiveSfaId ?? "");
+  const [selectedSfaId, setSelectedSfaId] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
   const [pending, start] = useTransition();
 
-  const unchanged = !selectedSfaId || selectedSfaId === currentActiveSfaId;
+  const assignedSet = new Set(assignedSfaIds);
+  const availableSfas = sfas.filter((s) => !assignedSet.has(s.id));
 
   function onAssign() {
     if (!selectedSfaId) {
@@ -37,7 +38,10 @@ export function AdminSfaAssignmentControl({
     start(async () => {
       const res = await assignStudentSfa(studentId, selectedSfaId);
       setFeedback(res);
-      if (res.ok) router.refresh();
+      if (res.ok) {
+        setSelectedSfaId("");
+        router.refresh();
+      }
     });
   }
 
@@ -45,11 +49,15 @@ export function AdminSfaAssignmentControl({
     return <span className="text-xs text-slate-500">No active SFAs</span>;
   }
 
+  if (availableSfas.length === 0) {
+    return <span className="text-xs text-slate-500">All active SFAs assigned</span>;
+  }
+
   return (
     <div className="min-w-52 space-y-1">
       <div className="flex flex-wrap items-center gap-2">
         <select
-          aria-label={`Select SFA for ${studentName}`}
+          aria-label={`Add SFA for ${studentName}`}
           value={selectedSfaId}
           disabled={pending}
           onChange={(e) => {
@@ -59,7 +67,7 @@ export function AdminSfaAssignmentControl({
           className="min-w-36 flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 disabled:opacity-60"
         >
           <option value="">Select SFA…</option>
-          {sfas.map((sfa) => (
+          {availableSfas.map((sfa) => (
             <option key={sfa.id} value={sfa.id}>
               {sfa.fullName}
             </option>
@@ -67,11 +75,11 @@ export function AdminSfaAssignmentControl({
         </select>
         <button
           type="button"
-          disabled={pending || unchanged}
+          disabled={pending || !selectedSfaId}
           onClick={onAssign}
           className="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
         >
-          {pending ? "Saving…" : currentActiveSfaId ? "Reassign" : "Assign"}
+          {pending ? "Adding…" : "Add SFA"}
         </button>
       </div>
       {feedback ? (

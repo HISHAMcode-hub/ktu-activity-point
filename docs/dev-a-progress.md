@@ -18,6 +18,14 @@ Updated: 2026-12-27 (final polish: /admin/rules, /admin filters, user guide, cle
   #4 and #5 are settled.
 - Added search, batch, assignment, and account-status filters to `/admin`
   (`components/AdminAssignmentsTable.tsx`).
+- Added migration `202612300003_multi_sfa_per_batch.sql` allowing multiple
+  active SFAs per student/batch (with backfill to all approved active batch
+  advisors), updated `/admin` to display/add/remove multiple SFA chips, added
+  short `KTU registration number (KNR)` hint on onboarding/admin forms, and
+  labelled unlinked student accounts as `Unregistered` in `/admin/accounts`.
+- Recorded confirmed decisions #4 (`2.12` active max 30, `2.21` active max 5)
+  and #5 (`lateral` 30/30, `pwd` 20/20) applied via `/admin/rules`, and updated
+  `docs/decisions.md` and `supabase/verify_rls_and_rules.sql` to match.
 - Migrations `001`–`012` are verified via `verify_rls_and_rules.sql`
   (`10/10 PASS`) and the 3-day `keep-alive.yml` GitHub Actions workflow runs
   green.

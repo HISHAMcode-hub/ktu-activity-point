@@ -35,7 +35,7 @@ function isIsoDate(raw: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(raw);
 }
 
-/** Backend contract for an admin assignment screen; database RPC is authoritative. */
+/** Adds an active SFA to a student without removing other assigned SFAs. */
 export async function assignStudentSfa(studentId: string, sfaProfileId: string): Promise<AdminResult> {
   if (!isUuid(studentId) || !isUuid(sfaProfileId)) {
     return { ok: false, message: "Choose a valid student and SFA." };
@@ -55,7 +55,30 @@ export async function assignStudentSfa(studentId: string, sfaProfileId: string):
   }
 
   revalidateAdmin();
-  return { ok: true, message: "SFA assignment saved." };
+  return { ok: true, message: "SFA added." };
+}
+
+/** Ends one active (student, SFA) assignment while preserving assignment history. */
+export async function removeStudentSfa(studentId: string, sfaProfileId: string): Promise<AdminResult> {
+  if (!isUuid(studentId) || !isUuid(sfaProfileId)) {
+    return { ok: false, message: "Choose a valid student and SFA." };
+  }
+
+  const supabase = await createClient();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) return { ok: false, message: "Please sign in again." };
+
+  const { error } = await supabase.rpc("remove_student_sfa", {
+    p_student_id: studentId,
+    p_sfa_profile_id: sfaProfileId,
+  });
+  if (error) {
+    console.error("removeStudentSfa", error.code, error.message);
+    return { ok: false, message: error.code === "P0001" ? error.message : "Could not remove the SFA." };
+  }
+
+  revalidateAdmin();
+  return { ok: true, message: "SFA removed." };
 }
 
 export async function createDepartment(form: FormData): Promise<AdminResult> {

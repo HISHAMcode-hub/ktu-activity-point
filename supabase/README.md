@@ -71,6 +71,7 @@ Additional `@gcek.ac.in` Google Sign-In, onboarding, and admin migrations:
 - `202612280001_onboarding.sql` (`faculty_requests`, `register_student`, `request_faculty`, `decide_faculty_request`, `assign_batch_advisor`)
 - `202612290001_admin_delete_account.sql` (administrator account deletion RPC)
 - `202612300001_faculty_request_details.sql` & `202612300002_faculty_request_without_phone.sql` (faculty advisor name/designation details)
+- `202612300003_multi_sfa_per_batch.sql` (allows multiple active SFAs per student/batch, adds `remove_student_sfa`, auto-assigns all approved active batch advisors, and backfills existing students)
 
 Verification scripts: `verify_rls_and_rules.sql`, `tests/email_change.sql`, and `tests/signup_hook.sql` (see `docs/google-signin.md` for Auth Hook setup order).
 Migration 005 adds the submission points columns,
