@@ -178,13 +178,13 @@ export function AdminAccountsManager({
               </select>
             </label>
             <label className="block text-sm font-medium">
-              Register number / ID
+              KTU registration number (KNR)
               <input
                 name="studentIdentifier"
                 required
                 defaultValue={editingStudent?.student_identifier ?? ""}
-                placeholder="KNR25CS001"
-                className={FIELD}
+                placeholder="KNR..."
+                className={`${FIELD} uppercase`}
               />
             </label>
             <label className="block text-sm font-medium">
@@ -307,6 +307,8 @@ export function AdminAccountsManager({
                         >
                           {student.student_identifier} (edit)
                         </button>
+                      ) : p.role === "student" ? (
+                        <span className="text-xs font-medium text-amber-800">Unregistered</span>
                       ) : (
                         <span className="text-xs text-slate-500">—</span>
                       )}

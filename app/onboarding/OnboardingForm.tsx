@@ -51,8 +51,8 @@ export function OnboardingForm({ batches }: { batches: Batch[] }) {
         <form key={role} onSubmit={submit} className="space-y-5">
           <FormSection title="Your details">
           {role === "student" ? (
-            <label className="block text-sm font-medium">Register number
-              <input name="identifier" required className={field} />
+            <label className="block text-sm font-medium">KTU registration number (KNR)
+              <input name="identifier" required placeholder="KNR..." className={`${field} uppercase`} />
             </label>
           ) : (
             <>

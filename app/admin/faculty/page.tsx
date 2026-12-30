@@ -28,7 +28,7 @@ async function Requests({ searchParams }: { searchParams: Promise<{ failed?: str
   if (error) return <p role="alert">Requests could not be loaded.</p>;
   return (
     <>
-      {failed && <p role="alert" className="mb-3 text-red-700">That did not work. The batch may already have an advisor.</p>}
+      {failed && <p role="alert" className="mb-3 text-red-700">Could not update that request. Please try again.</p>}
       {data.length === 0 && <p>No pending requests.</p>}
       <ul className="space-y-3">
         {data.map((r) => {

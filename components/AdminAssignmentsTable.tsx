@@ -1,8 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { removeStudentSfa } from "../app/admin/actions";
 import { AdminSfaAssignmentControl, type SfaOption } from "./AdminSfaAssignmentControl";
 import { EmptyState } from "./ui/EmptyState";
+
+export type AssignedSfaBadge = {
+  id: string;
+  name: string;
+  isActive: boolean;
+};
 
 export type AdminStudentTableRow = {
   id: string;
@@ -12,10 +20,68 @@ export type AdminStudentTableRow = {
   batchLabel: string;
   categoryLabel: string;
   isActive: boolean;
-  assignedSfaName: string | null;
-  assignedSfaIsActive: boolean;
-  activeSfaId: string | null;
+  assignedSfas: AssignedSfaBadge[];
+  hasActiveSfa: boolean;
 };
+
+function AssignedSfaChips({
+  studentId,
+  studentName,
+  sfas,
+}: {
+  studentId: string;
+  studentName: string;
+  sfas: AssignedSfaBadge[];
+}) {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+
+  if (sfas.length === 0) {
+    return <span className="text-amber-800">Unassigned</span>;
+  }
+
+  function onRemove(sfaId: string) {
+    setError("");
+    start(async () => {
+      const res = await removeStudentSfa(studentId, sfaId);
+      if (res.ok) {
+        router.refresh();
+      } else {
+        setError(res.message);
+      }
+    });
+  }
+
+  return (
+    <div className="space-y-1">
+      <div className="flex flex-wrap gap-1.5">
+        {sfas.map((sfa) => (
+          <span
+            key={sfa.id}
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
+              sfa.isActive
+                ? "bg-slate-100 text-slate-800 ring-slate-200"
+                : "bg-amber-50 text-amber-800 ring-amber-200"
+            }`}
+          >
+            <span>{sfa.isActive ? sfa.name : `${sfa.name} (inactive)`}</span>
+            <button
+              type="button"
+              disabled={pending}
+              aria-label={`Remove ${sfa.name} from ${studentName}`}
+              onClick={() => onRemove(sfa.id)}
+              className="rounded-full px-0.5 text-slate-500 hover:text-red-700 disabled:opacity-50"
+            >
+              ×
+            </button>
+          </span>
+        ))}
+      </div>
+      {error ? <p role="alert" className="text-xs text-red-700">{error}</p> : null}
+    </div>
+  );
+}
 
 export function AdminAssignmentsTable({
   rows,
@@ -35,12 +101,13 @@ export function AdminAssignmentsTable({
   const q = query.trim().toLowerCase();
   const visible = rows.filter((row) => {
     if (batchFilter && row.batchLabel !== batchFilter) return false;
-    if (assignmentFilter === "assigned" && !row.assignedSfaIsActive) return false;
-    if (assignmentFilter === "unassigned" && row.assignedSfaIsActive) return false;
+    if (assignmentFilter === "assigned" && !row.hasActiveSfa) return false;
+    if (assignmentFilter === "unassigned" && row.hasActiveSfa) return false;
     if (statusFilter === "active" && !row.isActive) return false;
     if (statusFilter === "inactive" && row.isActive) return false;
     if (!q) return true;
-    return `${row.name} ${row.email} ${row.identifier} ${row.batchLabel} ${row.assignedSfaName ?? ""}`
+    const sfaNames = row.assignedSfas.map((s) => s.name).join(" ");
+    return `${row.name} ${row.email} ${row.identifier} ${row.batchLabel} ${sfaNames}`
       .toLowerCase()
       .includes(q);
   });
@@ -116,9 +183,9 @@ export function AdminAssignmentsTable({
                 <th scope="col" className="px-4 py-3">Identifier</th>
                 <th scope="col" className="px-4 py-3">Batch</th>
                 <th scope="col" className="px-4 py-3">Category</th>
-                <th scope="col" className="px-4 py-3">Assigned SFA</th>
+                <th scope="col" className="px-4 py-3">Assigned SFAs</th>
                 <th scope="col" className="px-4 py-3">Status</th>
-                <th scope="col" className="px-4 py-3">Assign / reassign</th>
+                <th scope="col" className="px-4 py-3">Add SFA</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -129,16 +196,8 @@ export function AdminAssignmentsTable({
                   <td data-label="Identifier" className="px-4 py-3 font-mono text-xs text-slate-700">{row.identifier}</td>
                   <td data-label="Batch" className="px-4 py-3 text-slate-700">{row.batchLabel}</td>
                   <td data-label="Category" className="px-4 py-3 text-slate-700">{row.categoryLabel}</td>
-                  <td data-label="Assigned SFA" className="px-4 py-3">
-                    {row.assignedSfaName ? (
-                      row.assignedSfaIsActive ? (
-                        <span className="text-slate-900">{row.assignedSfaName}</span>
-                      ) : (
-                        <span className="text-amber-800">{row.assignedSfaName} (inactive)</span>
-                      )
-                    ) : (
-                      <span className="text-amber-800">Unassigned</span>
-                    )}
+                  <td data-label="Assigned SFAs" className="px-4 py-3">
+                    <AssignedSfaChips studentId={row.id} studentName={row.name} sfas={row.assignedSfas} />
                   </td>
                   <td data-label="Status" className="px-4 py-3">
                     <span
@@ -151,11 +210,11 @@ export function AdminAssignmentsTable({
                       {row.isActive ? "Active" : "Inactive"}
                     </span>
                   </td>
-                  <td data-label="Assign / reassign" className="px-4 py-3">
+                  <td data-label="Add SFA" className="px-4 py-3">
                     <AdminSfaAssignmentControl
                       studentId={row.id}
                       studentName={row.name}
-                      currentActiveSfaId={row.activeSfaId}
+                      assignedSfaIds={row.assignedSfas.filter((s) => s.isActive).map((s) => s.id)}
                       sfas={activeSfas}
                     />
                   </td>

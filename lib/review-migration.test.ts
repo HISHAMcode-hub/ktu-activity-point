@@ -13,6 +13,10 @@ const handbookBucketsMigration = readFileSync(
   new URL("../supabase/migrations/202612250001_handbook_shared_cap_buckets.sql", import.meta.url),
   "utf8",
 );
+const multiSfaMigration = readFileSync(
+  new URL("../supabase/migrations/202612300003_multi_sfa_per_batch.sql", import.meta.url),
+  "utf8",
+);
 
 describe("review_submission migration contract", () => {
   it("validates a tiered option against the rule for the submitted activity head", () => {
@@ -40,5 +44,12 @@ describe("migration 010 and 011 contracts", () => {
     expect(handbookBucketsMigration).toContain("'g2_workshop_poster'");
     expect(handbookBucketsMigration).not.toContain("'2.12'");
     expect(handbookBucketsMigration).not.toContain("'2.21'");
+  });
+
+  it("allows multiple active SFAs per student and assigns all batch advisors", () => {
+    expect(multiSfaMigration).toContain("sfa_assignments_one_active_per_pair_uidx");
+    expect(multiSfaMigration).toContain("public.remove_student_sfa(");
+    expect(multiSfaMigration).not.toContain("This batch already has a faculty advisor");
+    expect(multiSfaMigration).not.toContain("limit 1");
   });
 });
